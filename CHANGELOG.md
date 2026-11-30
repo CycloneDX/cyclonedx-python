@@ -2,6 +2,36 @@
 
 <!-- version list -->
 
+## v9.0.0 (2026-11-19)
+
+### Features
+
+- **environment**: Add Python runtime component
+  ([#1146](https://github.com/CycloneDX/cyclonedx-python/pull/1146),
+  [`ee6dc7a`](https://github.com/CycloneDX/cyclonedx-python/commit/ee6dc7a4a2a56ba145d6d833e26b1bf65bfd597c))
+
+
+## v8.0.1 (2026-11-04)
+
+
+## v8.0.0 (2026-11-04)
+
+### Features
+
+- **environment**: With `-E`/`-S` and no `<python>`, probe the current interpreter
+  ([#1134](https://github.com/CycloneDX/cyclonedx-python/pull/1134),
+  [`72619e9`](https://github.com/CycloneDX/cyclonedx-python/commit/72619e90305a4ec593abb4b3bde92ede16f733d2))
+
+
+## v7.6.0 (2026-10-28)
+
+### Features
+
+- **environment**: Add option -E to ignore parent PYTHON* env vars
+  ([#1106](https://github.com/CycloneDX/cyclonedx-python/pull/1106),
+  [`87fc286`](https://github.com/CycloneDX/cyclonedx-python/commit/87fc286523bd291b7f3f8b5b09b8dd0db478729f))
+
+
 ## v7.5.0 (2026-09-29)
 
 ### Features

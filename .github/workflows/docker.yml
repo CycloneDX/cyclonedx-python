@@ -56,12 +56,12 @@ jobs:
         run: mkdir "$REPORTS_DIR"
       - name: Setup python ${{ env.PYTHON_VERSION }}
         # see https://github.com/actions/setup-python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97  # v7.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - name: Setup poetry ${{ env.POETRY_VERSION }}
         # see https://github.com/Gr1N/setup-poetry
-        uses: Gr1N/setup-poetry@48b0f77c8c1b1b19cb962f0f00dff7b4be8f81ec  # v9
+        uses: Gr1N/setup-poetry@a05ec55cc26a7270e246efc79ee3ce1bcd6814a0  # v10
         with:
           poetry-version: ${{ env.POETRY_VERSION }}
       - name: bump version
