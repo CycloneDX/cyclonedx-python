@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v9.0.1 (2026-11-30)
+
+### Bug Fixes
+
+- Redact any credentials from `https?://` URLs
+  ([#1155](https://github.com/CycloneDX/cyclonedx-python/pull/1155),
+  [`bfd3142`](https://github.com/CycloneDX/cyclonedx-python/commit/bfd31426c1042db60597b3ce27bd1ae56a61dbf9))
+
+- **pipenv**: Strip `===` operator from locked versions
+  ([#1156](https://github.com/CycloneDX/cyclonedx-python/pull/1156),
+  [`defa9e1`](https://github.com/CycloneDX/cyclonedx-python/commit/defa9e193a82b25c31b8b30ac269740305fe42d5))
+
+
 ## v9.0.0 (2026-11-19)
 
 ### Features
