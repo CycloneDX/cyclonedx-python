@@ -1,0 +1,9 @@
+# the local git repository is created on demand -- see README
+/.git/
+
+# python caches and build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/

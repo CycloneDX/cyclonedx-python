@@ -40,6 +40,18 @@
         </reference>
       </externalReferences>
     </component>
+    <component type="library" bom-ref="requirements-L20">
+      <name>package-e</name>
+      <version/>
+      <description>requirements line 20: git+file:///path/to/local_pckages/e_vcs@main#egg=package-e</description>
+      <purl>pkg:pypi/package-e?vcs_url=git%2Bfile:///path/to/local_pckages/e_vcs%40main%23egg%3Dpackage-e</purl>
+      <externalReferences>
+        <reference type="vcs">
+          <url>git+file:///path/to/local_pckages/e_vcs@main#egg=package-e</url>
+          <comment>explicit dist url</comment>
+        </reference>
+      </externalReferences>
+    </component>
     <component type="library" bom-ref="requirements-L17">
       <name>unknown</name>
       <version/>
@@ -93,6 +105,7 @@
     <dependency ref="requirements-L14"/>
     <dependency ref="requirements-L17"/>
     <dependency ref="requirements-L2"/>
+    <dependency ref="requirements-L20"/>
     <dependency ref="requirements-L5"/>
     <dependency ref="requirements-L8"/>
   </dependencies>

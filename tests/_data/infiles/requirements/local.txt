@@ -15,3 +15,6 @@ foo @ file://../foo
 
 # unnamed source distribution
 ./downloads/numpy-1.26.1.tar.gz
+
+# local VCS -- https://pip.pypa.io/en/stable/topics/vcs-support/
+git+file:///path/to/local_pckages/e_vcs@main#egg=package-e

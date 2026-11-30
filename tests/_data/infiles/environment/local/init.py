@@ -21,6 +21,7 @@ initialize this testbed.
 
 from os import name as os_name
 from os.path import abspath, dirname, join
+from pathlib import Path
 from subprocess import check_call  # nosec:B404
 from sys import executable, stderr
 from venv import EnvBuilder
@@ -50,10 +51,14 @@ def main() -> None:
         with_pip=False,
     ).create(env_dir)
 
+    # local VCS repository -- see its README
+    vcs_repo_dir = join(localpackages_dir, 'e_vcs')
+    check_call((executable, join(vcs_repo_dir, 'init_repo.py')), shell=False)  # nosec:B603
     pip_install(
         join(localpackages_dir, 'a', 'dist', 'package_a-23.42-py3-none-any.whl'),
         join(localpackages_dir, 'b', 'dist', 'package-b-23.42.tar.gz'),
         join(localpackages_dir, 'c'),
+        f'package-e @ git+{Path(vcs_repo_dir).absolute().as_uri()}',
     )
 
 
