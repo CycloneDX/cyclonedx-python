@@ -83,11 +83,31 @@
         </licenses>
       </evidence>
     </component>
+    <component type="library" bom-ref="package-e==23.42">
+      <name>package-e</name>
+      <version>23.42</version>
+      <description>some package E, installed from a local VCS repository</description>
+      <licenses>
+        <license>
+          <id>Apache-2.0</id>
+        </license>
+      </licenses>
+      <externalReferences>
+        <reference type="vcs">
+          <url>file://.../tests/_data/infiles/_helpers/local_pckages/e_vcs#260d2e0a1d195d9fa2985ded868d4c44aa034e5a</url>
+          <comment>PackageSource: VCS 'git'</comment>
+        </reference>
+      </externalReferences>
+      <properties>
+        <property name="cdx:python:package:source:vcs:commit_id">260d2e0a1d195d9fa2985ded868d4c44aa034e5a</property>
+      </properties>
+    </component>
   </components>
   <dependencies>
     <dependency ref="package-a==23.42"/>
     <dependency ref="package-b==23.42"/>
     <dependency ref="package-c==23.42"/>
+    <dependency ref="package-e==23.42"/>
     <dependency ref="root-component"/>
   </dependencies>
 </bom>

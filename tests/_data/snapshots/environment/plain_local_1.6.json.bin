@@ -89,6 +89,34 @@
       "name": "package-c",
       "type": "library",
       "version": "23.42"
+    },
+    {
+      "bom-ref": "package-e==23.42",
+      "description": "some package E, installed from a local VCS repository",
+      "externalReferences": [
+        {
+          "comment": "PackageSource: VCS 'git'",
+          "type": "vcs",
+          "url": "file://.../tests/_data/infiles/_helpers/local_pckages/e_vcs#260d2e0a1d195d9fa2985ded868d4c44aa034e5a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "acknowledgement": "declared",
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "name": "package-e",
+      "properties": [
+        {
+          "name": "cdx:python:package:source:vcs:commit_id",
+          "value": "260d2e0a1d195d9fa2985ded868d4c44aa034e5a"
+        }
+      ],
+      "type": "library",
+      "version": "23.42"
     }
   ],
   "dependencies": [
@@ -100,6 +128,9 @@
     },
     {
       "ref": "package-c==23.42"
+    },
+    {
+      "ref": "package-e==23.42"
     },
     {
       "ref": "root-component"

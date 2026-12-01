@@ -19,5 +19,11 @@
       <description>some package C</description>
       <modified>false</modified>
     </component>
+    <component type="library">
+      <name>package-e</name>
+      <version>23.42</version>
+      <description>some package E, installed from a local VCS repository</description>
+      <modified>false</modified>
+    </component>
   </components>
 </bom>

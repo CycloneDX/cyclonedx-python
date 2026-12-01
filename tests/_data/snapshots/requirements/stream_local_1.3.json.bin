@@ -29,6 +29,21 @@
       "version": "1.9.2"
     },
     {
+      "bom-ref": "requirements-L20",
+      "description": "requirements line 20: git+file:///path/to/local_pckages/e_vcs@main#egg=package-e",
+      "externalReferences": [
+        {
+          "comment": "explicit dist url",
+          "type": "vcs",
+          "url": "git+file:///path/to/local_pckages/e_vcs@main#egg=package-e"
+        }
+      ],
+      "name": "package-e",
+      "purl": "pkg:pypi/package-e?vcs_url=git%2Bfile:///path/to/local_pckages/e_vcs%40main%23egg%3Dpackage-e",
+      "type": "library",
+      "version": ""
+    },
+    {
       "bom-ref": "requirements-L17",
       "description": "requirements line 17: ./downloads/numpy-1.26.1.tar.gz",
       "externalReferences": [
@@ -103,6 +118,9 @@
     },
     {
       "ref": "requirements-L2"
+    },
+    {
+      "ref": "requirements-L20"
     },
     {
       "ref": "requirements-L5"

@@ -98,6 +98,18 @@
         </reference>
       </externalReferences>
     </component>
+    <component type="library" bom-ref="requirements-L28">
+      <name>package-six</name>
+      <version/>
+      <description>requirements line 28: git+ssh://git@github.com/path/to/package-six@0.1#egg=package-six</description>
+      <purl>pkg:pypi/package-six?vcs_url=git%2Bssh://git%40github.com/path/to/package-six%400.1%23egg%3Dpackage-six</purl>
+      <externalReferences>
+        <reference type="vcs">
+          <url>git+ssh://git@github.com/path/to/package-six@0.1#egg=package-six</url>
+          <comment>explicit dist url</comment>
+        </reference>
+      </externalReferences>
+    </component>
     <component type="library" bom-ref="requirements-L9">
       <name>package-three</name>
       <version/>
@@ -164,6 +176,7 @@
     <dependency ref="requirements-L17"/>
     <dependency ref="requirements-L21"/>
     <dependency ref="requirements-L25"/>
+    <dependency ref="requirements-L28"/>
     <dependency ref="requirements-L5"/>
     <dependency ref="requirements-L7"/>
     <dependency ref="requirements-L9"/>
