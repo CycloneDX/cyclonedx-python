@@ -2,6 +2,15 @@
 
 <!-- version list -->
 
+## v9.0.2 (2026-12-01)
+
+### Bug Fixes
+
+- Use PEP 503 normalized names in Simple API distribution URLs
+  ([#1158](https://github.com/CycloneDX/cyclonedx-python/pull/1158),
+  [`f0fec26`](https://github.com/CycloneDX/cyclonedx-python/commit/f0fec26040173e15ee98890b943523afd8144a5c))
+
+
 ## v9.0.1 (2026-11-30)
 
 ### Bug Fixes
