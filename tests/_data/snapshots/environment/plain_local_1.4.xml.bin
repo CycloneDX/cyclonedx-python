@@ -110,20 +110,6 @@
         </licenses>
       </evidence>
     </component>
-    <component type="library" bom-ref="package-d==23.42">
-      <name>package-d</name>
-      <version>23.42</version>
-      <description>some package D, from a local VCS repository</description>
-      <externalReferences>
-        <reference type="vcs">
-          <url>file://.../tests/_data/infiles/environment/local/.vcs-repos/package-d#e200d2b9cefc0a99ec65a3720e1fe0619529dfdc</url>
-          <comment>PackageSource: VCS 'git'</comment>
-        </reference>
-      </externalReferences>
-      <properties>
-        <property name="cdx:python:package:source:vcs:commit_id">e200d2b9cefc0a99ec65a3720e1fe0619529dfdc</property>
-      </properties>
-    </component>
     <component type="library" bom-ref="package-e==23.42">
       <name>package-e</name>
       <version>23.42</version>
@@ -135,12 +121,12 @@
       </licenses>
       <externalReferences>
         <reference type="vcs">
-          <url>file://.../tests/_data/infiles/_helpers/local_pckages/e_vcs#148ee61b3ed684c1b0f21fbfdf0a80ac73b0e077</url>
+          <url>file://.../tests/_data/infiles/_helpers/local_pckages/e_vcs#260d2e0a1d195d9fa2985ded868d4c44aa034e5a</url>
           <comment>PackageSource: VCS 'git'</comment>
         </reference>
       </externalReferences>
       <properties>
-        <property name="cdx:python:package:source:vcs:commit_id">148ee61b3ed684c1b0f21fbfdf0a80ac73b0e077</property>
+        <property name="cdx:python:package:source:vcs:commit_id">260d2e0a1d195d9fa2985ded868d4c44aa034e5a</property>
       </properties>
     </component>
   </components>
@@ -148,7 +134,6 @@
     <dependency ref="package-a==23.42"/>
     <dependency ref="package-b==23.42"/>
     <dependency ref="package-c==23.42"/>
-    <dependency ref="package-d==23.42"/>
     <dependency ref="package-e==23.42"/>
     <dependency ref="root-component"/>
   </dependencies>

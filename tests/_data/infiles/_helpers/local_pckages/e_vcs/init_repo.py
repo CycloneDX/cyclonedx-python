@@ -34,7 +34,7 @@ _GIT_ENV = {
     'GIT_COMMITTER_DATE': '2026-01-01T00:00:00Z',
 }
 _GIT_CONFIG = (
-    ('user.name', 'CycloneDX testbed'),
+    ('user.name', 'CycloneDX Python testbed'),
     ('user.email', 'testbed@cyclonedx.example'),
     ('commit.gpgsign', 'false'),
     # normalize line endings on commit, so checkouts with CRLF result in the same commit hash

@@ -91,33 +91,13 @@
       "version": "23.42"
     },
     {
-      "bom-ref": "package-d==23.42",
-      "description": "some package D, from a local VCS repository",
-      "externalReferences": [
-        {
-          "comment": "PackageSource: VCS 'git'",
-          "type": "vcs",
-          "url": "file://.../tests/_data/infiles/environment/local/.vcs-repos/package-d#e200d2b9cefc0a99ec65a3720e1fe0619529dfdc"
-        }
-      ],
-      "name": "package-d",
-      "properties": [
-        {
-          "name": "cdx:python:package:source:vcs:commit_id",
-          "value": "e200d2b9cefc0a99ec65a3720e1fe0619529dfdc"
-        }
-      ],
-      "type": "library",
-      "version": "23.42"
-    },
-    {
       "bom-ref": "package-e==23.42",
       "description": "some package E, installed from a local VCS repository",
       "externalReferences": [
         {
           "comment": "PackageSource: VCS 'git'",
           "type": "vcs",
-          "url": "file://.../tests/_data/infiles/_helpers/local_pckages/e_vcs#148ee61b3ed684c1b0f21fbfdf0a80ac73b0e077"
+          "url": "file://.../tests/_data/infiles/_helpers/local_pckages/e_vcs#260d2e0a1d195d9fa2985ded868d4c44aa034e5a"
         }
       ],
       "licenses": [
@@ -132,7 +112,7 @@
       "properties": [
         {
           "name": "cdx:python:package:source:vcs:commit_id",
-          "value": "148ee61b3ed684c1b0f21fbfdf0a80ac73b0e077"
+          "value": "260d2e0a1d195d9fa2985ded868d4c44aa034e5a"
         }
       ],
       "type": "library",
@@ -148,9 +128,6 @@
     },
     {
       "ref": "package-c==23.42"
-    },
-    {
-      "ref": "package-d==23.42"
     },
     {
       "ref": "package-e==23.42"

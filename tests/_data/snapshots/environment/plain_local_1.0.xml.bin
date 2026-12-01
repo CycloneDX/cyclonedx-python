@@ -20,12 +20,6 @@
       <modified>false</modified>
     </component>
     <component type="library">
-      <name>package-d</name>
-      <version>23.42</version>
-      <description>some package D, from a local VCS repository</description>
-      <modified>false</modified>
-    </component>
-    <component type="library">
       <name>package-e</name>
       <version>23.42</version>
       <description>some package E, installed from a local VCS repository</description>
