@@ -22,8 +22,8 @@ Supported data sources are:
 * `Poetry` manifest and lockfile
 * `Pipenv` manifest and lockfile
 * Pip's `requirements.txt` format
-* `PDM` manifest and lockfile are not explicitly supported.  
-  However, PDM's Python virtual environments are fully supported. See the docs for an example.
+* `PDM` manifest and native `pdm.lock` (production dependencies in the `default` group).
+  PDM's Python virtual environments are also fully supported. See the docs for an example.
 * `uv` manifest and lockfile are not explicitly supported.  
   However, uv's Python virtual environments are fully supported. See the docs for an example.
 * `Conda` as a package manager is no longer supported since version 4.  
@@ -86,6 +86,7 @@ positional arguments:
     requirements        Build an SBOM from Pip requirements
     pipenv              Build an SBOM from Pipenv manifest
     poetry              Build an SBOM from Poetry project
+    pdm                 Build an SBOM from a PDM project
 
 options:
   -h, --help            show this help message and exit

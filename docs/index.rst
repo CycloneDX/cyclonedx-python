@@ -25,8 +25,8 @@ Supported data sources are:
 * `Poetry`_ manifest and lockfile
 * `Pipenv`_ manifest and lockfile
 * Pip's `requirements file format`_ format
-* `PDM`_ manifest and lockfile support is not implemented, yet.
-  However, PDM's Python virtual environments are fully supported.
+* `PDM`_ manifest and native ``pdm.lock`` (production dependencies in the ``default`` group).
+  PDM's Python virtual environments are also fully supported.
   See the :doc:`docs </usage>` for an example.
 * `uv`_ manifest and lockfile are not explicitly supported.
   However, uv's Python virtual environments are fully supported.

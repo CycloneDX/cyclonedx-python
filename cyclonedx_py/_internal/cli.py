@@ -32,6 +32,7 @@ from cyclonedx.validation import make_schemabased_validator
 from .. import __version__
 from . import PropertyName, PropertyValue
 from .environment import EnvironmentBB
+from .pdm import PdmBB
 from .pipenv import PipenvBB
 from .poetry import PoetryBB
 from .requirements import RequirementsBB
@@ -122,6 +123,7 @@ class Command:
             (RequirementsBB, 'requirements'),
             (PipenvBB, 'pipenv'),
             (PoetryBB, 'poetry'),
+            (PdmBB, 'pdm'),
         ):
             spp = scbbc.make_argument_parser(add_help=False)
             sp.add_parser(sct, aliases=scta,

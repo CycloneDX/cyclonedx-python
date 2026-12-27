@@ -25,6 +25,7 @@ The full documentation can be issued by running with ``--help``:
         requirements        Build an SBOM from Pip requirements
         pipenv              Build an SBOM from Pipenv manifest
         poetry              Build an SBOM from Poetry project
+        pdm                 Build an SBOM from a PDM project
 
     options:
       -h, --help            show this help message and exit
@@ -370,6 +371,74 @@ The full documentation can be issued by running with ``poetry --help``:
                             (default: silent)
 
 
+For PDM
+-------
+
+**subcommand:** ``pdm``
+
+Run ``cyclonedx-py pdm [project-directory]`` to build an SBOM without installing the project.
+The command reads a named PEP 621 project from ``pyproject.toml`` and a native `PDM`_ lockfile
+(``pdm.lock``, format 4.x) in the project directory (default: ``.``). It does not read ``pylock.toml``.
+
+The SBOM covers production dependencies in the ``default`` group and retains locked candidates for other platforms.
+It excludes packages used only by development or unselected optional groups.
+For a lockfile covering multiple groups, each package must have a ``groups`` field.
+Regenerate the lockfile with PDM's ``inherit_metadata`` strategy if this information is missing.
+The command uses the locked versions and dependency markers across the project's Python and platform targets.
+An unconditional dependency without a matching locked package is reported as an error.
+
+To report the packages installed in a PDM virtual environment, use the ``environment`` subcommand as shown above.
+
+.. _PDM: https://pdm-project.org/
+
+The full documentation can be issued by running with ``pdm --help``:
+
+.. code-block:: shell-session
+
+    $ cyclonedx-py pdm --help
+    usage: cyclonedx-py pdm [-h] [--mc-type <type>] [--short-PURLs]
+                            [--sv <version>] [--output-reproducible]
+                            [--of <format>] [-o <file>]
+                            [--validate | --no-validate] [-v]
+                            [<project-directory>]
+
+    Build an SBOM from a PDM project.
+    Read the default dependency group from pdm.lock.
+
+    positional arguments:
+      <project-directory>   Directory containing pyproject.toml and pdm.lock
+                            (default: current working directory)
+
+    options:
+      -h, --help            show this help message and exit
+      --mc-type <type>      Type of the main component. {choices: application,
+                            firmware, library} (default: application)
+      --short-PURLs         Omit all qualifiers from PackageURLs. This causes
+                            information loss in trade-off shorter PURLs, which
+                            might improve ingesting these strings.
+      --sv, --spec-version <version>
+                            Which version of CycloneDX to use. {choices: 1.7, 1.6,
+                            1.5, 1.4, 1.3, 1.2, 1.1, 1.0} (default: 1.6)
+      --output-reproducible
+                            Whether to go the extra mile and make the output
+                            reproducible. This might result in loss of time- and
+                            random-based values. If the environment variable
+                            SOURCE_DATE_EPOCH holds a valid UNIX timestamp, then
+                            it is used as the SBOM's timestamp, instead of
+                            omitting it.
+      --of, --output-format <format>
+                            Which output format to use. {choices: JSON, XML}
+                            (default: JSON)
+      -o, --output-file <file>
+                            Path to the output file. (set to "-" to output to
+                            <stdout>) (default: -)
+      --validate, --no-validate
+                            Whether to validate resulting BOM before outputting.
+                            (default: True)
+      -v, --verbose         Increase the verbosity of messages (multiple for more
+                            effect) (default: silent)
+
+
 For Pip requirements
 --------------------
 
@@ -477,23 +546,6 @@ Example Usage
 
     $ python -m pip install -r dependencies.txt && \
       python -m pip freeze | cyclonedx-py requirements -
-
-
-
-*****
-
-
-
-For PDM
--------
-
-Support for `PDM`_ manifest and lockfile is not explicitly implemented, yet.
-See `ticket #604 <https://github.com/CycloneDX/cyclonedx-python/issues/604>`_.
-
-However, since PDM utilizes Python virtual environments under the hood,
-it is possible to use the functionality for Python (virtual) environments as described above.
-
-.. _PDM: https://pdm-project.org/
 
 
 
