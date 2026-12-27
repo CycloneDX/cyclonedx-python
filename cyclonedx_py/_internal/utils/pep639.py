@@ -92,7 +92,8 @@ def dist2licenses_from_files(
         for mlpath in _LICENSE_LOCATIONS:
             try:
                 content = dist.read_text(join(mlpath, mlfile))
-                break  # for-loop
+                if content is not None:
+                    break  # for-loop
             except UnicodeDecodeError as err:
                 content = err.object
                 break  # for-loop
