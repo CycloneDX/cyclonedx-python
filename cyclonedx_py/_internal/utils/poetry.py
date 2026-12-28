@@ -23,7 +23,7 @@ See https://python-poetry.org/docs/pyproject/
 
 from collections.abc import Generator
 from itertools import chain
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Optional
 
 from cyclonedx.exception.model import InvalidUriException
 from cyclonedx.factory.license import LicenseFactory
@@ -32,11 +32,13 @@ from cyclonedx.model.component import Component
 from cyclonedx.model.license import LicenseAcknowledgement
 from packaging.requirements import Requirement
 
+from .authors import add_poetry_authors
 from .cdx import licenses_fixup, url_label_to_ert
 from .pep621 import classifiers2licenses
 
 if TYPE_CHECKING:
     from cyclonedx.model.component import ComponentType
+    from cyclonedx.schema import SchemaVersion
 
 
 def poetry2extrefs(poetry: dict[str, Any]) -> Generator['ExternalReference', None, None]:
@@ -62,7 +64,8 @@ def poetry2extrefs(poetry: dict[str, Any]) -> Generator['ExternalReference', Non
             pass
 
 
-def poetry2component(poetry: dict[str, Any], *, ctype: 'ComponentType') -> 'Component':
+def poetry2component(poetry: dict[str, Any], *, ctype: 'ComponentType',
+                     author_schema: Optional['SchemaVersion'] = None) -> 'Component':
     component = Component(
         type=ctype,
         name=poetry['name'],
@@ -71,6 +74,8 @@ def poetry2component(poetry: dict[str, Any], *, ctype: 'ComponentType') -> 'Comp
         external_references=poetry2extrefs(poetry),
         # TODO add more properties according to spec
     )
+    if author_schema:
+        add_poetry_authors(component, poetry, author_schema)
     # region licenses
     lfac = LicenseFactory()
     lack = LicenseAcknowledgement.DECLARED
