@@ -23,7 +23,7 @@ from itertools import chain
 from os.path import join
 from re import compile as re_compile
 from textwrap import dedent
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Optional
 
 from cyclonedx.exception.model import InvalidUriException, UnknownHashTypeException
 from cyclonedx.model import ExternalReference, ExternalReferenceType, HashType, Property, XsUri
@@ -44,6 +44,7 @@ if TYPE_CHECKING:  # pragma: no cover
 
     from cyclonedx.model.bom import Bom
     from cyclonedx.model.component import ComponentType
+    from cyclonedx.schema import SchemaVersion
 
     T_NameDict = dict[str, Any]
     T_LockData = dict[str, list['_LockEntry']]
@@ -159,8 +160,10 @@ class PoetryBB(BomBuilder):
 
     def __init__(self, *,
                  logger: 'Logger',
+                 author_schema: Optional['SchemaVersion'] = None,
                  **__: Any) -> None:
         self._logger = logger
+        self._author_schema = author_schema
 
     def __call__(self, *,  # type:ignore[override]
                  project_directory: str,
@@ -258,7 +261,7 @@ class PoetryBB(BomBuilder):
 
         po_cfg = project['tool']['poetry']
 
-        bom.metadata.component = root_c = poetry2component(po_cfg, ctype=mc_type)
+        bom.metadata.component = root_c = poetry2component(po_cfg, ctype=mc_type, author_schema=self._author_schema)
         root_c.bom_ref.value = root_c.name
         root_c.properties.update(
             Property(

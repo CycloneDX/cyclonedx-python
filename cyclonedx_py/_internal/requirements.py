@@ -42,6 +42,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from logging import Logger
 
     from cyclonedx.model.bom import Bom
+    from cyclonedx.schema import SchemaVersion
     from pip_requirements_parser import InstallRequirement
 
 
@@ -101,10 +102,12 @@ class RequirementsBB(BomBuilder):
 
     def __init__(self, *,
                  logger: 'Logger',
+                 author_schema: Optional['SchemaVersion'] = None,
                  index_url: str,
                  extra_index_urls: Iterable[str],
                  **__: Any) -> None:
         self._logger = logger
+        self._author_schema = author_schema
         self._index_url = index_url
         self._extra_index_urls = tuple(extra_index_urls)
 
@@ -117,6 +120,7 @@ class RequirementsBB(BomBuilder):
             rc = None
         else:
             rc = pyproject_file2component(pyproject_file, ctype=mc_type,
+                                          author_schema=self._author_schema,
                                           gather_license_texts=False, logger=self._logger)
             rc.bom_ref.value = 'root-component'
 
