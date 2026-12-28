@@ -66,6 +66,9 @@ class Command:
 
         # region SubCOmmand
         op = ArgumentParser(add_help=False)
+        op.add_argument('--gather-authors',
+                        help='Include component author names and email addresses from available metadata.',
+                        action='store_true')
         op.add_argument('--short-PURLs',
                         help='Omit all qualifiers from PackageURLs.\n'
                              'This causes information loss in trade-off shorter PURLs, '
@@ -139,6 +142,7 @@ class Command:
     __OWN_ARGS = {
         # the arg keywords from __init__()
         'logger', 'short_purls', 'output_format', 'spec_version', 'output_reproducible', 'should_validate',
+        'gather_authors',
         # the arg keywords from __call__()
         'output_file'
     }
@@ -155,6 +159,7 @@ class Command:
                  output_reproducible: bool,
                  should_validate: bool,
                  _bbc: type['BomBuilder'],
+                 gather_authors: bool = False,
                  **kwargs: Any) -> None:
         self._logger = logger
         self._short_purls = short_purls
@@ -163,6 +168,7 @@ class Command:
         self._output_reproducible = output_reproducible
         self._should_validate = should_validate
         self._bbc = _bbc(**self._clean_kwargs(kwargs),
+                         author_schema=spec_version if gather_authors and spec_version >= SchemaVersion.V1_2 else None,
                          logger=self._logger.getChild(_bbc.__name__))
 
     def _shorten_purls(self, bom: 'Bom') -> bool:

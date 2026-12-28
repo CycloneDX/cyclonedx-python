@@ -36,8 +36,9 @@ from packaging.requirements import Requirement
 
 from . import BomBuilder, PropertyName, PurlTypePypi
 from .cli_common import add_argument_mc_type, add_argument_pyproject
-from .utils.cdx import licenses_fixup, make_bom
-from .utils.packaging import metadata2extrefs, metadata2licenses, normalize_packagename
+from .py_interop.packagemetadata import AuthorFields, read_author_fields
+from .utils.cdx import licenses_fixup, make_bom, set_authors
+from .utils.packaging import metadata2authors, metadata2extrefs, metadata2licenses, normalize_packagename
 from .utils.pep610 import PackageSourceArchive, PackageSourceVcs, packagesource2extref, packagesource4dist
 from .utils.pep639 import dist2licenses_from_files as pep639_dist2licenses_from_files
 from .utils.pyproject import pyproject2component, pyproject2dependencies, pyproject_load
@@ -46,6 +47,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from logging import Logger
 
     from cyclonedx.model.bom import Bom
+    from cyclonedx.schema import SchemaVersion
 
     from .utils.pep610 import PackageSource
 
@@ -150,10 +152,12 @@ class EnvironmentBB(BomBuilder):
 
     def __init__(self, *,
                  logger: 'Logger',
+                 author_schema: Optional['SchemaVersion'] = None,
                  gather_license_texts: bool,
                  add_python_runtime: bool,
                  **__: Any) -> None:
         self._logger = logger
+        self._author_schema = author_schema
         self._gather_license_texts = gather_license_texts
         self._add_python_runtime = add_python_runtime
 
@@ -169,7 +173,7 @@ class EnvironmentBB(BomBuilder):
         else:
             pyproject = pyproject_load(pyproject_file)
             root_c = pyproject2component(pyproject, ctype=mc_type,
-                                         fpath=pyproject_file,
+                                         fpath=pyproject_file, author_schema=self._author_schema,
                                          gather_license_texts=self._gather_license_texts,
                                          logger=self._logger)
             root_c.bom_ref.value = 'root-component'
@@ -219,6 +223,7 @@ class EnvironmentBB(BomBuilder):
                          rc: Optional[tuple['Component', Iterable['Requirement']]],
                          **kwargs: Any) -> None:
         all_components: 'T_AllComponents' = {}
+        author_fields: dict[Component, AuthorFields] = {}
         self._logger.debug('distribution context args: %r', kwargs)
         self._logger.info('discovering distributions...')
         for dist in distributions(**kwargs):
@@ -243,7 +248,7 @@ class EnvironmentBB(BomBuilder):
             licenses_fixup(component)
             # endregion licenses
 
-            del dist_meta, dist_name, dist_version
+            del dist_name, dist_version
             self.__component_add_extref_and_purl(component, packagesource4dist(dist))
             all_components[normalize_packagename(component.name)] = (
                 component,
@@ -252,18 +257,32 @@ class EnvironmentBB(BomBuilder):
 
             self._logger.info('add component for package %r', component.name)
             self._logger.debug('add component: %r', component)
-            bom.components.add(component)
+            if self._author_schema:
+                # Authors participate in Component equality. Deduplicate first and
+                # omit conflicting attribution for otherwise identical distributions.
+                author_fields[component] = read_author_fields(dist_meta, author_fields.get(component))
+            else:
+                bom.components.add(component)
+            del dist_meta
 
         if rc is not None:
             root_c = rc[0]
             root_c_npname = normalize_packagename(root_c.name)
             root_c_existed = all_components.get(root_c_npname)
             if root_c_existed is not None:
-                bom.components.remove(root_c_existed[0])
+                author_fields.pop(root_c_existed[0], None)
+                bom.components.discard(root_c_existed[0])
             del root_c_existed
             all_components[root_c_npname] = rc
             bom.metadata.component = root_c
             self._logger.debug('root-component: %r', root_c)
+
+        if self._author_schema:
+            while author_fields:
+                component, (author, emails) = author_fields.popitem()
+                contacts = metadata2authors(author, emails, self._author_schema)
+                set_authors(component, self._author_schema, contacts)
+                bom.components.add(component)
 
         self.__finalize_dependencies(bom, all_components)
 

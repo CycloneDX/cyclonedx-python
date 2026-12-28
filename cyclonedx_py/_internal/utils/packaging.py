@@ -16,13 +16,19 @@
 # Copyright (c) OWASP Foundation. All Rights Reserved.
 
 from collections.abc import Generator
+from contextlib import suppress
+from itertools import chain
+from operator import attrgetter
 from re import compile as re_compile
 from typing import TYPE_CHECKING
 
 from cyclonedx.exception.model import InvalidUriException
 from cyclonedx.model import AttachedText, ExternalReference, ExternalReferenceType, XsUri
+from cyclonedx.model.contact import OrganizationalContact
 from cyclonedx.model.license import DisjunctiveLicense, LicenseAcknowledgement
+from cyclonedx.schema import SchemaVersion
 
+from .authors import empty_or_invalid_xml, mailboxes
 from .cdx import url_label_to_ert
 from .pep621 import classifiers2licenses as pep621_classifiers2licenses
 
@@ -74,23 +80,19 @@ def metadata2extrefs(metadata: 'PackageMetadata') -> Generator['ExternalReferenc
         ('Download-URL', ExternalReferenceType.DISTRIBUTION),
     ):
         if meta_key in metadata:
-            try:
+            with suppress(InvalidUriException):
                 yield ExternalReference(
                     comment=f'from packaging metadata: {meta_key}',
                     type=extref_typet,
                     url=XsUri(metadata[meta_key]))
-            except InvalidUriException:  # pragma: nocover
-                pass
     for label_url in metadata.get_all('Project-URL', ()):
         # see https://packaging.python.org/en/latest/specifications/core-metadata/#project-url-multiple-use
         label, url = label_url.split(',', maxsplit=1)
-        try:
+        with suppress(InvalidUriException):
             yield ExternalReference(
                 comment=f'from packaging metadata Project-URL: {label}',
                 type=url_label_to_ert(label),
                 url=XsUri(url.strip()))
-        except InvalidUriException:  # pragma: nocover
-            pass
 
 
 _NORMALIZE_PN_MATCHER = re_compile(r'[-_.]+')
@@ -108,3 +110,19 @@ def normalize_packagename(name: str) -> str:
         _NORMALIZE_PN_REPLACE,
         name.lower()
     )
+
+
+def metadata2authors(author: str, emails: tuple[str, ...], schema: SchemaVersion
+                     ) -> Generator[tuple[OrganizationalContact, str], None, None]:
+    # Author is free text, independent of the Author-email address list.
+    name = ' '.join(map(str.strip, author.splitlines())).strip()
+    contacts = chain.from_iterable(map(mailboxes, emails))
+    if empty_or_invalid_xml.search(name):
+        yield from contacts
+        return
+    if schema >= SchemaVersion.V1_6:
+        labels = dict(contacts)
+        yield from labels.items()
+        if name in map(attrgetter('name'), labels):
+            return
+    yield OrganizationalContact(name=name), name

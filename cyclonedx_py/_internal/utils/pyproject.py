@@ -20,15 +20,17 @@
 # use pyproject from poetry implementation
 
 from collections.abc import Iterator
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Optional
 
 from cyclonedx.factory.license import LicenseFactory
 
-from .cdx import licenses_fixup
+from .authors import manifest_contacts
+from .cdx import licenses_fixup, set_authors
 from .pep621 import (
     project2component as pep621_project2component,
     project2dependencies as pep621_project2dependencies,
     project2licenses as pep621_project2licenses,
+    project_author,
 )
 from .pep639 import project2licenses as pep639_project2licenses
 from .poetry import poetry2component, poetry2dependencies
@@ -38,20 +40,24 @@ if TYPE_CHECKING:  # pragma: no cover
     from logging import Logger
 
     from cyclonedx.model.component import Component, ComponentType
+    from cyclonedx.schema import SchemaVersion
     from packaging.requirements import Requirement
 
 
 def pyproject2component(data: dict[str, Any], *,
                         ctype: 'ComponentType',
                         fpath: str,
+                        author_schema: Optional['SchemaVersion'] = None,
                         gather_license_texts: bool,
                         logger: 'Logger'
                         ) -> 'Component':
     tool = data.get('tool', {})
     if poetry := tool.get('poetry'):
-        return poetry2component(poetry, ctype=ctype)
+        return poetry2component(poetry, ctype=ctype, author_schema=author_schema)
     if project := data.get('project'):
         component = pep621_project2component(project, ctype=ctype)
+        if author_schema:
+            set_authors(component, author_schema, manifest_contacts(project.get('authors'), project_author))
         # region licenses
         lfac = LicenseFactory()
         component.licenses.update(pep639_project2licenses(project, lfac, gather_license_texts,
@@ -78,12 +84,14 @@ def pyproject_load(pyproject_file: str) -> dict[str, Any]:
 
 def pyproject_file2component(pyproject_file: str, *,
                              ctype: 'ComponentType',
+                             author_schema: Optional['SchemaVersion'] = None,
                              gather_license_texts: bool,
                              logger: 'Logger'
                              ) -> 'Component':
     return pyproject2component(
         pyproject_load(pyproject_file),
         ctype=ctype, fpath=pyproject_file,
+        author_schema=author_schema,
         gather_license_texts=gather_license_texts,
         logger=logger
     )

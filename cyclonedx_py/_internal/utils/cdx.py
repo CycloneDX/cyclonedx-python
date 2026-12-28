@@ -21,6 +21,7 @@ CycloneDX related helpers and utils.
 """
 
 from collections.abc import Iterable
+from operator import itemgetter
 from re import compile as re_compile
 from typing import Any, Optional
 
@@ -32,7 +33,9 @@ from cyclonedx.model.component import (  # type:ignore[attr-defined]  # Componen
     ComponentEvidence,
     ComponentType,
 )
+from cyclonedx.model.contact import OrganizationalContact
 from cyclonedx.model.license import DisjunctiveLicense, License, LicenseAcknowledgement, LicenseExpression
+from cyclonedx.schema import SchemaVersion
 
 from ... import __version__ as _THIS_VERSION  # noqa:N812
 
@@ -148,3 +151,13 @@ def url_label_to_ert(value: str) -> ExternalReferenceType:
         _NOCHAR_MATCHER.sub('', str(value).lower()),
         ExternalReferenceType.OTHER
     )
+
+
+def set_authors(component: Component, schema: SchemaVersion,
+                contacts: Iterable[tuple[OrganizationalContact, str]]) -> None:
+    # The CLI enables author collection only for schemas supporting attribution (1.2+).
+    if schema >= SchemaVersion.V1_6:
+        component.authors.update(map(itemgetter(0), contacts))
+    else:
+        # Keep declaration order. Distinct mailboxes can share a display name.
+        component.author = ' & '.join(dict(contacts).values()) or None

@@ -41,6 +41,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from logging import Logger
 
     from cyclonedx.model.bom import Bom
+    from cyclonedx.schema import SchemaVersion
 
     NameDict = dict[str, Any]
 
@@ -91,9 +92,11 @@ class PipenvBB(BomBuilder):
 
     def __init__(self, *,
                  logger: 'Logger',
+                 author_schema: Optional['SchemaVersion'] = None,
                  pypi_url: Optional[str],
                  **__: Any) -> None:
         self._logger = logger
+        self._author_schema = author_schema
         self._pypi_url = pypi_url or None  # ignore empty strings
 
     def __call__(self, *,  # type:ignore[override]
@@ -133,6 +136,7 @@ class PipenvBB(BomBuilder):
                 rc = None
             else:
                 rc = pyproject_file2component(pyproject_file, ctype=mc_type,
+                                              author_schema=self._author_schema,
                                               gather_license_texts=False, logger=self._logger)
                 rc.bom_ref.value = 'root-component'
 
