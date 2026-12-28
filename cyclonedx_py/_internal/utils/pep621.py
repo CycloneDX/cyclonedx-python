@@ -27,6 +27,7 @@ from collections.abc import Generator, Iterable, Iterator
 from itertools import chain
 from os.path import dirname, join
 from pathlib import PurePosixPath
+from re import compile as re_compile
 from typing import TYPE_CHECKING, Any
 
 from cyclonedx.exception.model import InvalidUriException
@@ -136,3 +137,15 @@ def project2dependencies(project: dict[str, Any]) -> Iterator['Requirement']:
             chain.from_iterable(project.get('optional-dependencies', {}).values())
         )
     )
+
+
+_invalid_author_name = re_compile(r'[,<>@\r\n]')
+
+
+def project_author(entry: Any) -> tuple[str, str]:
+    if not isinstance(entry, dict):
+        raise ValueError('Expected a project author table')
+    name = entry.get('name', '')
+    if _invalid_author_name.search(name):
+        raise ValueError('Invalid author name')
+    return name, entry.get('email', '')

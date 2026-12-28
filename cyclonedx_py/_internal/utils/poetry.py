@@ -22,7 +22,9 @@ See https://python-poetry.org/docs/pyproject/
 """
 
 from collections.abc import Generator
+from contextlib import suppress
 from itertools import chain
+from re import compile as re_compile
 from typing import TYPE_CHECKING, Any, Optional
 
 from cyclonedx.exception.model import InvalidUriException
@@ -32,8 +34,8 @@ from cyclonedx.model.component import Component
 from cyclonedx.model.license import LicenseAcknowledgement
 from packaging.requirements import Requirement
 
-from .authors import add_poetry_authors
-from .cdx import licenses_fixup, url_label_to_ert
+from .authors import manifest_contacts
+from .cdx import licenses_fixup, set_authors, url_label_to_ert
 from .pep621 import classifiers2licenses
 
 if TYPE_CHECKING:
@@ -47,21 +49,33 @@ def poetry2extrefs(poetry: dict[str, Any]) -> Generator['ExternalReference', Non
         ('repository', ExternalReferenceType.VCS),
         ('documentation', ExternalReferenceType.DOCUMENTATION),
     ):
-        try:
+        with suppress(KeyError, InvalidUriException):
             yield ExternalReference(
                 comment=f'from poetry: {ers}',
                 type=ert,
                 url=XsUri(str(poetry[ers])))
-        except (KeyError, InvalidUriException):  # pragma: nocover
-            pass
     for label, url in poetry.get('urls', {}).items():
-        try:
+        with suppress(InvalidUriException):
             yield ExternalReference(
                 comment=f'from poetry url: {label}',
                 type=url_label_to_ert(label),
                 url=XsUri(str(url)))
-        except InvalidUriException:  # pragma: nocover
-            pass
+
+
+# Poetry names are literal (including parentheses). Accept one bracketed
+# address, a bare mailbox or a name, and reject mismatched brackets.
+_bare_mailbox = re_compile(r'[^<>@]*@[^<>]*')
+_poetry_author = re_compile(r'([^<>@\r\n]*)(?:<((?!\s*>)[^<>]+)>)?')
+
+
+def _poetry_fields(entry: str) -> tuple[str, str]:
+    text = str.strip(entry)
+    if match := _poetry_author.fullmatch(text):
+        name, email = match.groups('')
+        return name, email
+    if not _bare_mailbox.fullmatch(text):
+        raise ValueError('Invalid Poetry mailbox')
+    return '', text
 
 
 def poetry2component(poetry: dict[str, Any], *, ctype: 'ComponentType',
@@ -75,7 +89,7 @@ def poetry2component(poetry: dict[str, Any], *, ctype: 'ComponentType',
         # TODO add more properties according to spec
     )
     if author_schema:
-        add_poetry_authors(component, poetry, author_schema)
+        set_authors(component, author_schema, manifest_contacts(poetry.get('authors'), _poetry_fields))
     # region licenses
     lfac = LicenseFactory()
     lack = LicenseAcknowledgement.DECLARED

@@ -24,12 +24,13 @@ from typing import TYPE_CHECKING, Any, Optional
 
 from cyclonedx.factory.license import LicenseFactory
 
-from .authors import add_project_authors
-from .cdx import licenses_fixup
+from .authors import manifest_contacts
+from .cdx import licenses_fixup, set_authors
 from .pep621 import (
     project2component as pep621_project2component,
     project2dependencies as pep621_project2dependencies,
     project2licenses as pep621_project2licenses,
+    project_author,
 )
 from .pep639 import project2licenses as pep639_project2licenses
 from .poetry import poetry2component, poetry2dependencies
@@ -56,7 +57,7 @@ def pyproject2component(data: dict[str, Any], *,
     if project := data.get('project'):
         component = pep621_project2component(project, ctype=ctype)
         if author_schema:
-            add_project_authors(component, project, author_schema)
+            set_authors(component, author_schema, manifest_contacts(project.get('authors'), project_author))
         # region licenses
         lfac = LicenseFactory()
         component.licenses.update(pep639_project2licenses(project, lfac, gather_license_texts,
