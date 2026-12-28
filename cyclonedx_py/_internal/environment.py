@@ -36,9 +36,9 @@ from packaging.requirements import Requirement
 
 from . import BomBuilder, PropertyName, PurlTypePypi
 from .cli_common import add_argument_mc_type, add_argument_pyproject
-from .utils.authors import add_metadata_authors
-from .utils.cdx import licenses_fixup, make_bom
-from .utils.packaging import metadata2extrefs, metadata2licenses, normalize_packagename
+from .py_interop.packagemetadata import AuthorFields, read_author_fields
+from .utils.cdx import licenses_fixup, make_bom, set_authors
+from .utils.packaging import metadata2authors, metadata2extrefs, metadata2licenses, normalize_packagename
 from .utils.pep610 import PackageSourceArchive, PackageSourceVcs, packagesource2extref, packagesource4dist
 from .utils.pep639 import dist2licenses_from_files as pep639_dist2licenses_from_files
 from .utils.pyproject import pyproject2component, pyproject2dependencies, pyproject_load
@@ -223,7 +223,7 @@ class EnvironmentBB(BomBuilder):
                          rc: Optional[tuple['Component', Iterable['Requirement']]],
                          **kwargs: Any) -> None:
         all_components: 'T_AllComponents' = {}
-        author_fields: dict[Component, tuple[str, tuple[str, ...]]] = {}
+        author_fields: dict[Component, AuthorFields] = {}
         self._logger.debug('distribution context args: %r', kwargs)
         self._logger.info('discovering distributions...')
         for dist in distributions(**kwargs):
@@ -260,10 +260,7 @@ class EnvironmentBB(BomBuilder):
             if self._author_schema:
                 # Authors participate in Component equality. Deduplicate first and
                 # omit conflicting attribution for otherwise identical distributions.
-                names = set(dist_meta.get_all('Author', ()))
-                fields = (names.pop() if len(names) == 1 else '', tuple(dist_meta.get_all('Author-email', ())))
-                if author_fields.setdefault(component, fields) != fields:
-                    author_fields[component] = ('', ())
+                author_fields[component] = read_author_fields(dist_meta, author_fields.get(component))
             else:
                 bom.components.add(component)
             del dist_meta
@@ -273,10 +270,8 @@ class EnvironmentBB(BomBuilder):
             root_c_npname = normalize_packagename(root_c.name)
             root_c_existed = all_components.get(root_c_npname)
             if root_c_existed is not None:
-                if self._author_schema:
-                    del author_fields[root_c_existed[0]]
-                else:
-                    bom.components.remove(root_c_existed[0])
+                author_fields.pop(root_c_existed[0], None)
+                bom.components.discard(root_c_existed[0])
             del root_c_existed
             all_components[root_c_npname] = rc
             bom.metadata.component = root_c
@@ -284,8 +279,9 @@ class EnvironmentBB(BomBuilder):
 
         if self._author_schema:
             while author_fields:
-                component, fields = author_fields.popitem()
-                add_metadata_authors(component, self._author_schema, *fields)
+                component, (author, emails) = author_fields.popitem()
+                contacts = metadata2authors(author, emails, self._author_schema)
+                set_authors(component, self._author_schema, contacts)
                 bom.components.add(component)
 
         self.__finalize_dependencies(bom, all_components)
