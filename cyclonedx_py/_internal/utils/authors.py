@@ -77,11 +77,3 @@ def manifest_contacts(entries: Any, parse: Callable[[Any], tuple[str, str]]
                 # Discard comments that may contain unrelated personal details.
                 email = _addr_spec(Address(addr_spec=email))
             yield OrganizationalContact(name=name or None, email=email or None), name or email
-
-
-# Keep the environment builder working until it switches to metadata2authors.
-def add_metadata_authors(component: Any, schema: Any, author: str, emails: tuple[str, ...]) -> None:
-    from .cdx import set_authors
-    from .packaging import metadata2authors
-
-    set_authors(component, schema, metadata2authors(author, emails, schema))
