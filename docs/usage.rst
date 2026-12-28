@@ -38,6 +38,53 @@ Example usage: save SBOM in CycloneDX 1.6 XML format, generated from current pyt
    cyclonedx-py environment --spec-version 1.6 --output-format XML --output-file my-sbom.xml
 
 
+Component authors
+-----------------
+
+Use ``--gather-authors`` to include declared authors in an SBOM. This is off by default
+because author records may contain personal email addresses. Review the SBOM before
+sharing it. Other fields, such as project URLs, can also contain addresses.
+
+.. code-block:: shell
+
+    cyclonedx-py environment --pyproject pyproject.toml --gather-authors --sv 1.6
+
+For the root component, the command reads ``project.authors`` or ``tool.poetry.authors``
+from the selected manifest. The ``poetry`` command reads the manifest in the project
+directory. Other commands require ``--pyproject`` for root metadata. The ``environment``
+command also reads ``Author`` and ``Author-email`` from installed distributions.
+When an installed distribution matches the project, only the manifest supplies
+authors for the root component.
+Names and email addresses in separate fields are kept independent. Maintainer
+fields are ignored. Lockfiles and requirement lines do not supply authors.
+
+The existing manifest selection applies. A nonempty ``[tool.poetry]`` table takes
+precedence over ``[project]`` and the two author lists are never merged.
+For ``[project]``, use tables with a name, an email address or both. When
+``authors`` is listed in ``dynamic``, only the entries present in the file are
+included. A build backend may add more authors at build time.
+For Poetry, use one ``Name <email>`` per entry. A name or email alone is also accepted.
+Manifest entries with ``@`` in the name are skipped to avoid pairing two addresses.
+Email address comments are discarded.
+Malformed entries may be omitted, including an entire invalid ``Author-email`` header.
+Conflicting ``Author`` headers are ignored independently of ``Author-email``.
+If otherwise identical installed components disagree on author metadata,
+their authors are omitted.
+
+For example, in CycloneDX 1.6 and later, ``Author: Team`` and
+``Author-email: Ana <ana@example.org>, dev@example.org`` produce three contacts
+in ``authors``. The last email has no name. If ``Author`` instead contains
+``Ana``, only the two email contacts appear because one already names Ana.
+Identical contacts are listed once. Contacts with the same name and different
+addresses remain distinct. These declarations do not verify anyone's identity.
+
+Versions 1.2 to 1.5 use the free-text ``author`` field where supported.
+If a distribution declares ``Author``,
+the legacy field copies it without appending ``Author-email``. Otherwise names
+(or email addresses for unnamed contacts) are joined with an ampersand, e.g. ``Ana & Dev``.
+Earlier schemas omit authors.
+
+
 For Python (virtual) environment
 --------------------------------
 
@@ -64,6 +111,7 @@ The full documentation can be issued by running with ``environment --help``:
     usage: cyclonedx-py environment [-h] [-v]
                                     [--gather-license-texts]
                                     [--add-python-runtime]
+                                    [--gather-authors]
                                     [--short-PURLs] [--output-reproducible]
                                     [--validate | --no-validate]
                                     [-o <file>] [--sv <version>] [--of <format>]
@@ -96,6 +144,7 @@ The full documentation can be issued by running with ``environment --help``:
       --mc-type <type>      Type of the main component.
                             {choices: application, firmware, library}
                             (default: application)
+      --gather-authors      Include component author names and email addresses from available metadata.
       --short-PURLs         Omit all qualifiers from PackageURLs.
                             This causes information loss in trade-off shorter PURLs, which might improve ingesting these strings.
       --sv <version>, --spec-version <version>
@@ -238,6 +287,7 @@ The full documentation can be issued by running with ``pipenv --help``:
 
     $ cyclonedx-py pipenv --help
     usage: cyclonedx-py pipenv [-h] [-v]
+                               [--gather-authors]
                                [--short-PURLs]  [--output-reproducible]
                                [--validate | --no-validate]
                                [-o <file>] [--sv <version>] [--of <format>]
@@ -268,6 +318,7 @@ The full documentation can be issued by running with ``pipenv --help``:
       --mc-type <type>      Type of the main component.
                             {choices: application, firmware, library}
                             (default: application)
+      --gather-authors      Include component author names and email addresses from available metadata.
       --short-PURLs         Omit all qualifiers from PackageURLs.
                             This causes information loss in trade-off shorter PURLs, which might improve ingesting these strings.
       --sv <version>, --spec-version <version>
@@ -311,6 +362,7 @@ The full documentation can be issued by running with ``poetry --help``:
 
     $ cyclonedx-py poetry --help
     usage: cyclonedx-py poetry [-h] [-v]
+                               [--gather-authors]
                                [--short-PURLs] [--output-reproducible]
                                [--validate | --no-validate]
                                [-o <file>] [--sv <version>] [--of <format>]
@@ -344,6 +396,7 @@ The full documentation can be issued by running with ``poetry --help``:
       --mc-type <type>      Type of the main component.
                             {choices: application, firmware, library}
                             (default: application)
+      --gather-authors      Include component author names and email addresses from available metadata.
       --short-PURLs         Omit all qualifiers from PackageURLs.
                             This causes information loss in trade-off shorter PURLs, which might improve ingesting these strings.
       --sv <version>, --spec-version <version>
@@ -385,6 +438,7 @@ The full documentation can be issued by running with ``requirements --help``:
 
     $ cyclonedx-py requirements --help
     usage: cyclonedx-py requirements [-h] [-v]
+                                     [--gather-authors]
                                      [--short-PURLs]  [--output-reproducible]
                                      [--validate | --no-validate]
                                      [-o <file>] [--sv <version>] [--of <format>]
@@ -416,6 +470,7 @@ The full documentation can be issued by running with ``requirements --help``:
       --mc-type <type>      Type of the main component.
                             {choices: application, firmware, library}
                             (default: application)
+      --gather-authors      Include component author names and email addresses from available metadata.
       --short-PURLs         Omit all qualifiers from PackageURLs.
                             This causes information loss in trade-off shorter PURLs, which might improve ingesting these strings.
       --sv <version>, --spec-version <version>
