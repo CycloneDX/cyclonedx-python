@@ -30,6 +30,16 @@
       <modified>false</modified>
     </component>
     <component type="library">
+      <name>issue1171-nested</name>
+      <version>0.1</version>
+      <modified>false</modified>
+    </component>
+    <component type="library">
+      <name>issue1171-single</name>
+      <version>0.1</version>
+      <modified>false</modified>
+    </component>
+    <component type="library">
       <name>jsonpointer</name>
       <version>2.4</version>
       <description>Identify specific nodes in a JSON document (RFC 6901) </description>

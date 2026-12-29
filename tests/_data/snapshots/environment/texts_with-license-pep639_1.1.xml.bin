@@ -131,6 +131,32 @@
         </reference>
       </externalReferences>
     </component>
+    <component type="library" bom-ref="issue1171-nested==0.1">
+      <name>issue1171-nested</name>
+      <version>0.1</version>
+      <licenses>
+        <license>
+          <name>declared license file: licenses/LICENSE</name>
+          <text content-type="text/plain" encoding="base64">bGljZW5zZSB0ZXh0IG9mIGlzc3VlMTE3MS1uZXN0ZWQ6IExJQ0VOU0UK</text>
+        </license>
+      </licenses>
+      <externalReferences>
+        <reference type="distribution">
+          <url>file://.../tests/_data/infiles/_helpers/local_pckages/with-license-pep639_issue1171-nested</url>
+          <comment>PackageSource: Local</comment>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="issue1171-single==0.1">
+      <name>issue1171-single</name>
+      <version>0.1</version>
+      <externalReferences>
+        <reference type="distribution">
+          <url>file://.../tests/_data/infiles/_helpers/local_pckages/with-license-pep639_issue1171-single</url>
+          <comment>PackageSource: Local</comment>
+        </reference>
+      </externalReferences>
+    </component>
     <component type="library" bom-ref="jsonpointer==2.4">
       <name>jsonpointer</name>
       <version>2.4</version>
