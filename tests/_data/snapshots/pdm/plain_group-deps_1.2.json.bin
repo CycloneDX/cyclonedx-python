@@ -1,0 +1,73 @@
+{
+  "components": [
+    {
+      "bom-ref": "python-dateutil@2.9.0.post0",
+      "description": "Extensions to the standard Python datetime module",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "python_dateutil-2.9.0.post0-py2.py3-none-any.whl"
+        }
+      ],
+      "name": "python-dateutil",
+      "purl": "pkg:pypi/python-dateutil@2.9.0.post0",
+      "type": "library",
+      "version": "2.9.0.post0"
+    },
+    {
+      "bom-ref": "six@1.17.0",
+      "description": "Python 2 and 3 compatibility utilities",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "six-1.17.0-py2.py3-none-any.whl"
+        }
+      ],
+      "name": "six",
+      "purl": "pkg:pypi/six@1.17.0",
+      "type": "library",
+      "version": "1.17.0"
+    }
+  ],
+  "dependencies": [
+    {
+      "dependsOn": [
+        "python-dateutil@2.9.0.post0"
+      ],
+      "ref": "pdm-groups"
+    },
+    {
+      "dependsOn": [
+        "six@1.17.0"
+      ],
+      "ref": "python-dateutil@2.9.0.post0"
+    },
+    {
+      "ref": "six@1.17.0"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "pdm-groups",
+      "name": "pdm-groups",
+      "type": "application",
+      "version": "0.1.0"
+    },
+    "tools": [
+      {
+        "name": "cyclonedx-py",
+        "vendor": "CycloneDX",
+        "version": "thisVersion-testing"
+      },
+      {
+        "name": "cyclonedx-python-lib",
+        "vendor": "CycloneDX",
+        "version": "libVersion-testing"
+      }
+    ]
+  },
+  "version": 1,
+  "$schema": "http://cyclonedx.org/schema/bom-1.2b.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.2"
+}

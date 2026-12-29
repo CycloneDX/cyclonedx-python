@@ -1,0 +1,45 @@
+<?xml version="1.0" ?>
+<bom xmlns="http://cyclonedx.org/schema/bom/1.1" version="1">
+  <components>
+    <component type="library" bom-ref="backend@1.0">
+      <name>backend</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/backend@1.0</purl>
+    </component>
+    <component type="library" bom-ref="backend@2.0">
+      <name>backend</name>
+      <version>2.0</version>
+      <purl>pkg:pypi/backend@2.0</purl>
+    </component>
+    <component type="library" bom-ref="certs@1.0">
+      <name>certs</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/certs@1.0</purl>
+    </component>
+    <component type="library" bom-ref="client@1.0">
+      <name>client</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/client@1.0</purl>
+    </component>
+    <component type="library" bom-ref="common@1.0">
+      <name>common</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/common@1.0</purl>
+    </component>
+    <component type="library" bom-ref="replacement@2.0">
+      <name>replacement</name>
+      <version>2.0</version>
+      <purl>pkg:pypi/replacement@2.0</purl>
+    </component>
+    <component type="library" bom-ref="shared@1.0">
+      <name>shared</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/shared@1.0</purl>
+    </component>
+    <component type="library" bom-ref="unix-client@1.0">
+      <name>unix-client</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/unix-client@1.0</purl>
+    </component>
+  </components>
+</bom>

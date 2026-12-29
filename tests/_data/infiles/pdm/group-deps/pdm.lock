@@ -1,0 +1,48 @@
+# Trimmed to one wheel per package for this fixture.
+
+[metadata]
+groups = ["default", "dev", "export"]
+strategy = ["cross_platform", "inherit_metadata"]
+lock_version = "4.5.0"
+
+[[metadata.targets]]
+requires_python = ">=3.9"
+
+[[package]]
+name = "ddt"
+version = "1.7.2"
+summary = "Data-Driven/Decorated Tests"
+groups = ["dev"]
+files = [
+    {file = "ddt-1.7.2-py2.py3-none-any.whl", hash = "sha256:6adcfaf9785f0a36f9e73a89b91e412de9ef8649e289b750e3683bc79d5e2354"},
+]
+
+[[package]]
+name = "python-dateutil"
+version = "2.9.0.post0"
+summary = "Extensions to the standard Python datetime module"
+groups = ["default"]
+dependencies = [
+    "six>=1.5",
+]
+files = [
+    {file = "python_dateutil-2.9.0.post0-py2.py3-none-any.whl", hash = "sha256:a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427"},
+]
+
+[[package]]
+name = "six"
+version = "1.17.0"
+summary = "Python 2 and 3 compatibility utilities"
+groups = ["default", "dev"]
+files = [
+    {file = "six-1.17.0-py2.py3-none-any.whl", hash = "sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"},
+]
+
+[[package]]
+name = "toml"
+version = "0.10.2"
+summary = "Python Library for Tom's Obvious, Minimal Language"
+groups = ["export"]
+files = [
+    {file = "toml-0.10.2-py2.py3-none-any.whl", hash = "sha256:806143ae5bfb6a3c6e736a764057db0e6a0e05e338b5630894a5f779cabb4f9b"},
+]

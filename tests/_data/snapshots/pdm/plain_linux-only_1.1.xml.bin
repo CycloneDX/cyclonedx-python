@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<bom xmlns="http://cyclonedx.org/schema/bom/1.1" version="1">
+  <components>
+    <component type="library" bom-ref="helper@1.0">
+      <name>helper</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/helper@1.0</purl>
+    </component>
+    <component type="library" bom-ref="required@1.0">
+      <name>required</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/required@1.0</purl>
+    </component>
+  </components>
+</bom>

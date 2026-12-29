@@ -1,0 +1,11 @@
+[project]
+name = "pdm-groups"
+version = "0.1.0"
+requires-python = ">=3.9"
+dependencies = ["Python_DateUtil>=2.8"]
+
+[project.optional-dependencies]
+export = ["toml>=0.10"]
+
+[tool.pdm.dev-dependencies]
+dev = ["ddt>=1.7", "six>=1.16"]

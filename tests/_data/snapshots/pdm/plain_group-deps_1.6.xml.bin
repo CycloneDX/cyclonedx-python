@@ -1,0 +1,100 @@
+<?xml version="1.0" ?>
+<bom xmlns="http://cyclonedx.org/schema/bom/1.6" version="1">
+  <metadata>
+    <tools>
+      <components>
+        <component type="application">
+          <group>CycloneDX</group>
+          <name>cyclonedx-py</name>
+          <version>thisVersion-testing</version>
+          <description>CycloneDX Software Bill of Materials (SBOM) generator for Python projects and environments</description>
+          <licenses>
+            <license acknowledgement="declared">
+              <id>Apache-2.0</id>
+            </license>
+          </licenses>
+          <externalReferences>
+            <reference type="build-system">
+              <url>https://github.com/CycloneDX/cyclonedx-python/actions</url>
+            </reference>
+            <reference type="distribution">
+              <url>https://pypi.org/project/cyclonedx-bom/</url>
+            </reference>
+            <reference type="documentation">
+              <url>https://cyclonedx-bom-tool.readthedocs.io/</url>
+            </reference>
+            <reference type="issue-tracker">
+              <url>https://github.com/CycloneDX/cyclonedx-python/issues</url>
+            </reference>
+            <reference type="license">
+              <url>https://github.com/CycloneDX/cyclonedx-python/blob/main/LICENSE</url>
+            </reference>
+            <reference type="release-notes">
+              <url>https://github.com/CycloneDX/cyclonedx-python/blob/main/CHANGELOG.md</url>
+            </reference>
+            <reference type="vcs">
+              <url>https://github.com/CycloneDX/cyclonedx-python/</url>
+            </reference>
+            <reference type="website">
+              <url>https://github.com/CycloneDX/cyclonedx-python/#readme</url>
+            </reference>
+          </externalReferences>
+        </component>
+        <component type="library">
+          <group>CycloneDX</group>
+          <name>cyclonedx-python-lib</name>
+          <version>libVersion-testing</version>
+          <description><!-- stripped --></description>
+          <licenses><!-- stripped --></licenses>
+          <externalReferences><!-- stripped --></externalReferences>
+        </component>
+      </components>
+    </tools>
+    <component type="application" bom-ref="pdm-groups">
+      <name>pdm-groups</name>
+      <version>0.1.0</version>
+    </component>
+    <properties>
+      <property name="cdx:reproducible">true</property>
+    </properties>
+  </metadata>
+  <components>
+    <component type="library" bom-ref="python-dateutil@2.9.0.post0">
+      <name>python-dateutil</name>
+      <version>2.9.0.post0</version>
+      <description>Extensions to the standard Python datetime module</description>
+      <purl>pkg:pypi/python-dateutil@2.9.0.post0</purl>
+      <externalReferences>
+        <reference type="distribution">
+          <url>python_dateutil-2.9.0.post0-py2.py3-none-any.whl</url>
+          <hashes>
+            <hash alg="SHA-256">a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427</hash>
+          </hashes>
+        </reference>
+      </externalReferences>
+    </component>
+    <component type="library" bom-ref="six@1.17.0">
+      <name>six</name>
+      <version>1.17.0</version>
+      <description>Python 2 and 3 compatibility utilities</description>
+      <purl>pkg:pypi/six@1.17.0</purl>
+      <externalReferences>
+        <reference type="distribution">
+          <url>six-1.17.0-py2.py3-none-any.whl</url>
+          <hashes>
+            <hash alg="SHA-256">4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274</hash>
+          </hashes>
+        </reference>
+      </externalReferences>
+    </component>
+  </components>
+  <dependencies>
+    <dependency ref="pdm-groups">
+      <dependency ref="python-dateutil@2.9.0.post0"/>
+    </dependency>
+    <dependency ref="python-dateutil@2.9.0.post0">
+      <dependency ref="six@1.17.0"/>
+    </dependency>
+    <dependency ref="six@1.17.0"/>
+  </dependencies>
+</bom>

@@ -1,0 +1,19 @@
+[project]
+name = "origins"
+version = "1.0"
+requires-python = ">=3.9"
+dependencies = [
+    "local @ file:///${PROJECT_ROOT}/local",
+    "other @ {root:uri}/other%20lib",
+    "repo @ git+https://example.org/team@dept/demo.git@main#subdirectory=src/main",
+    "unversioned @ git+https://example.org/team@dept/demo.git",
+    "archive @ https://example.org/lib.zip#sha256=abcd",
+    "wheel @ https://example.org/old.whl ; python_version < '3.11'",
+    "wheel @ https://example.org/new.whl ; python_version >= '3.11'",
+]
+
+[project.urls]
+Repository = "git+https://example.org/origins.git"
+Homepage = "https://example.org/project#readme"
+Documentation = "https://user:password@example.org/docs?v=2&token=secret#/api/foo"
+Local = "file:///home/user/project"
