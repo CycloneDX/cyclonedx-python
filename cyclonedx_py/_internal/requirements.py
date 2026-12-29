@@ -212,13 +212,10 @@ class RequirementsBB(BomBuilder):
         revision = unquote(path.partition('@')[2]).strip('/')
         return revision or None
 
-    def __local_pyproject_name_version(self, req: 'InstallRequirement',
-                                       base_dir: str) -> tuple[Optional[str], Optional[str]]:
-        # Editable/local directory requirements may carry no name at all
-        # (e.g. `-e ./src/backend/base` as exported by uv). Read the
-        # package metadata from the local pyproject.toml when readable.
+    @staticmethod
+    def __local_pyproject_file(req: 'InstallRequirement', base_dir: str) -> Optional[str]:
         if not req.link:
-            return None, None
+            return None
         local_path = unquote(urlsplit(req.link.url).path or req.link.url)
         if not local_path.startswith('/'):
             local_path = join(base_dir, local_path)
@@ -227,9 +224,10 @@ class RequirementsBB(BomBuilder):
         elif basename(local_path) == 'pyproject.toml':
             pyproject_file = local_path
         else:
-            return None, None
-        if not isfile(pyproject_file):
-            return None, None
+            return None
+        return pyproject_file if isfile(pyproject_file) else None
+
+    def __read_pyproject_name_version(self, pyproject_file: str) -> tuple[Optional[str], Optional[str]]:
         try:
             with open(pyproject_file, encoding='utf8', errors='replace') as pyproject_fh:
                 data = toml_loads(pyproject_fh.read())
@@ -243,36 +241,58 @@ class RequirementsBB(BomBuilder):
                 return table['name'], table_version if isinstance(table_version, str) else None
         return None, None
 
+    def __local_pyproject_name_version(self, req: 'InstallRequirement',
+                                       base_dir: str) -> tuple[Optional[str], Optional[str]]:
+        # Editable/local directory requirements may carry no name at all
+        # (e.g. `-e ./src/backend/base` as exported by uv). Read the
+        # package metadata from the local pyproject.toml when readable.
+        pyproject_file = self.__local_pyproject_file(req, base_dir)
+        if pyproject_file is None:
+            return None, None
+        return self.__read_pyproject_name_version(pyproject_file)
+
+    def __vcs_properties(self, req: 'InstallRequirement') -> list[Property]:
+        # A VCS revision is not a package version, so do not emit it as
+        # Component.version. Preserve it the same way the environment
+        # and poetry builders do: requested revision property, plus a
+        # commit-id property when the revision is a pinned commit.
+        # The PURL `vcs_url` qualifier already carries `@<revision>`.
+        if not (req.is_vcs_url and req.link):
+            return []
+        revision = self.__vcs_requested_revision(req.link.url)
+        if not revision:
+            return []
+        properties = [Property(
+            name=PropertyName.PythonPackageSourceVcsRequestedRevision.value,
+            value=revision)]
+        if re_fullmatch(r'[0-9a-fA-F]{7,64}', revision):
+            properties.append(Property(
+                name=PropertyName.PythonPackageSourceVcsCommitId.value,
+                value=revision))
+        return properties
+
+    def __archive_resolved_name_version(self, req: 'InstallRequirement',
+                                        name: Optional[str],
+                                        version: Optional[str]) -> tuple[Optional[str], Optional[str]]:
+        if req.is_vcs_url or version is not None or not req.link:
+            return name, version
+        archive = self.__archive_name_version(req.link.url)
+        if archive is None:
+            return name, version
+        archive_name, archive_version = archive
+        # Only trust the filename version when it belongs to the
+        # named requirement; a mismatch stays unversioned rather
+        # than assigning a potentially incorrect SBOM version.
+        if name is not None and canonicalize_name(name) != canonicalize_name(archive_name):
+            return name, version
+        return name or archive_name, archive_version
+
     def __resolve_name_version(self, req: 'InstallRequirement', is_local: bool,
                                base_dir: str) -> tuple[Optional[str], Optional[str], list[Property]]:
         name = req.name
         version = req.get_pinned_version or None
-        properties: list[Property] = []
-        if req.is_vcs_url and req.link:
-            # A VCS revision is not a package version, so do not emit it as
-            # Component.version. Preserve it the same way the environment
-            # and poetry builders do: requested revision property, plus a
-            # commit-id property when the revision is a pinned commit.
-            # The PURL `vcs_url` qualifier already carries `@<revision>`.
-            revision = self.__vcs_requested_revision(req.link.url)
-            if revision:
-                properties.append(Property(
-                    name=PropertyName.PythonPackageSourceVcsRequestedRevision.value,
-                    value=revision))
-                if re_fullmatch(r'[0-9a-fA-F]{7,64}', revision):
-                    properties.append(Property(
-                        name=PropertyName.PythonPackageSourceVcsCommitId.value,
-                        value=revision))
-        elif version is None and req.link:
-            archive = self.__archive_name_version(req.link.url)
-            if archive is not None:
-                archive_name, archive_version = archive
-                # Only trust the filename version when it belongs to the
-                # named requirement; a mismatch stays unversioned rather
-                # than assigning a potentially incorrect SBOM version.
-                if name is None or canonicalize_name(name) == canonicalize_name(archive_name):
-                    name = name or archive_name
-                    version = archive_version
+        properties = self.__vcs_properties(req)
+        name, version = self.__archive_resolved_name_version(req, name, version)
 
         if name is None and is_local:
             name, local_version = self.__local_pyproject_name_version(req, base_dir)
@@ -287,11 +307,65 @@ class RequirementsBB(BomBuilder):
                 req.line_number, redact_auth_from_url(req.line))
         return name, version, properties
 
+    @staticmethod
+    def __url_external_reference(req: 'InstallRequirement', hashes: list['HashType'],
+                                 purl_qualifiers: dict[str, str]) -> 'ExternalReference':
+        # see https://github.com/package-url/purl-spec/blob/master/PURL-SPECIFICATION.rst
+        if '://files.pythonhosted.org/' not in req.link.url:
+            # skip PURL bloat, do not add implicit information
+            purl_qualifiers['vcs_url' if req.is_vcs_url else 'download_url'] = redact_auth_from_url(
+                req.link.url)
+        return ExternalReference(
+            comment='explicit dist url',
+            type=ExternalReferenceType.VCS if req.is_vcs_url else ExternalReferenceType.DISTRIBUTION,
+            url=XsUri(redact_auth_from_url(req.link.url)),
+            hashes=hashes)
+
+    def __index_external_references(self, name: Optional[str], hashes: list['HashType'],
+                                    index_url: str,
+                                    extra_index_urls: frozenset[str]) -> Generator['ExternalReference', None, None]:
+        # url based on https://warehouse.pypa.io/api-reference/legacy.html
+        # PEP 503 requires clients to request the normalized project name
+        # see https://packaging.python.org/en/latest/specifications/simple-repository-api/#project-detail
+        name_normalized = normalize_packagename(name) if name else name
+        yield ExternalReference(
+            comment='implicit dist url',
+            type=ExternalReferenceType.DISTRIBUTION,
+            url=XsUri(f'{index_url or self._index_url}/{name_normalized}/'),
+            hashes=hashes)
+        for eiurl in extra_index_urls:
+            yield ExternalReference(
+                comment='implicit dist extra-url',
+                type=ExternalReferenceType.DISTRIBUTION,
+                url=XsUri(f'{eiurl}/{name_normalized}/'),
+                hashes=hashes)
+
+    def __external_references(self, req: 'InstallRequirement', is_local: bool,
+                              name: Optional[str], hashes: list['HashType'],
+                              index_url: str,
+                              extra_index_urls: frozenset[str]) -> tuple[list['ExternalReference'], dict[str, str]]:
+        external_references: list[ExternalReference] = []
+        purl_qualifiers: dict[str, str] = {}
+        try:
+            if is_local:
+                external_references.append(ExternalReference(
+                    comment='explicit local path',
+                    type=ExternalReferenceType.OTHER,
+                    url=XsUri(req.link.url),
+                    hashes=hashes))
+            elif req.is_url:
+                external_references.append(self.__url_external_reference(req, hashes, purl_qualifiers))
+            else:
+                external_references.extend(self.__index_external_references(
+                    name, hashes, index_url, extra_index_urls))
+        except InvalidUriException as error:
+            self._logger.debug('failed ExternalReference/url URL for: %s', req.line, exc_info=error)
+            del error
+        return external_references, purl_qualifiers
+
     def _make_component(self, req: 'InstallRequirement',
                         index_url: str, extra_index_urls: frozenset[str], base_dir: str) -> 'Component':
         hashes = list(self.__hashes4req(req))
-        external_references = []
-        purl_qualifiers = {}  # see https://github.com/package-url/purl-spec/blob/master/PURL-SPECIFICATION.rst
         properties = [Property(
             name=PropertyName.PythonPackageExtra.value,
             value=normalize_packagename(extra)
@@ -302,43 +376,8 @@ class RequirementsBB(BomBuilder):
 
         name, version, resolved_properties = self.__resolve_name_version(req, is_local, base_dir)
         properties.extend(resolved_properties)
-
-        try:
-            if is_local:
-                external_references.append(ExternalReference(
-                    comment='explicit local path',
-                    type=ExternalReferenceType.OTHER,
-                    url=XsUri(req.link.url),
-                    hashes=hashes))
-            elif req.is_url:
-                if '://files.pythonhosted.org/' not in req.link.url:
-                    # skip PURL bloat, do not add implicit information
-                    purl_qualifiers['vcs_url' if req.is_vcs_url else 'download_url'] = redact_auth_from_url(
-                        req.link.url)
-                external_references.append(ExternalReference(
-                    comment='explicit dist url',
-                    type=ExternalReferenceType.VCS if req.is_vcs_url else ExternalReferenceType.DISTRIBUTION,
-                    url=XsUri(redact_auth_from_url(req.link.url)),
-                    hashes=hashes))
-            else:
-                # url based on https://warehouse.pypa.io/api-reference/legacy.html
-                # PEP 503 requires clients to request the normalized project name
-                # see https://packaging.python.org/en/latest/specifications/simple-repository-api/#project-detail
-                name_normalized = normalize_packagename(name) if name else name
-                external_references.append(ExternalReference(
-                    comment='implicit dist url',
-                    type=ExternalReferenceType.DISTRIBUTION,
-                    url=XsUri(f'{index_url or self._index_url}/{name_normalized}/'),
-                    hashes=hashes))
-                for eiurl in extra_index_urls:
-                    external_references.append(ExternalReference(
-                        comment='implicit dist extra-url',
-                        type=ExternalReferenceType.DISTRIBUTION,
-                        url=XsUri(f'{eiurl}/{name_normalized}/'),
-                        hashes=hashes))
-        except InvalidUriException as error:
-            self._logger.debug('failed ExternalReference/url URL for: %s', req.line, exc_info=error)
-            del error
+        external_references, purl_qualifiers = self.__external_references(
+            req, is_local, name, hashes, index_url, extra_index_urls)
 
         return Component(
             bom_ref=f'requirements-L{req.line_number}',
