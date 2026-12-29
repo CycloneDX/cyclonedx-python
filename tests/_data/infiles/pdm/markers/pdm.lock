@@ -1,0 +1,88 @@
+[metadata]
+groups = ["default", "dev"]
+strategy = ["inherit_metadata"]
+lock_version = "4.6.0"
+
+# The TLS extra precedes the base package. Only the base is also used in dev.
+[[package]]
+name = "client"
+version = "1.0"
+extras = ["tls", "http"]
+groups = ["default"]
+dependencies = [
+    "client==1.0",
+    "certs; extra == 'tls' or extra == 'https'",
+    "debug; extra == 'debug'",
+]
+
+[[package]]
+name = "client"
+version = "1.0"
+groups = ["default", "dev"]
+dependencies = [
+    "common; extra == ''",
+    "debug; extra != ''",
+    "backend",
+    "unix-client; sys_platform != 'win32'",
+    "unix-client; sys_platform not in 'win32'",
+    "unix-client; os_name in 'posix'",
+    "unix-client; platform_system not in 'Windows,Darwin'",
+    "shared",
+]
+
+[[package]]
+name = "client"
+version = "1.0"
+extras = ["debug"]
+groups = ["dev"]
+dependencies = ["client==1.0", "debug"]
+
+[[package]]
+name = "unix-client"
+version = "1.0"
+groups = ["default"]
+dependencies = ["client; os_name == 'nt'", "backend", "shared"]
+
+[[package]]
+name = "shared"
+version = "1.0"
+groups = ["default"]
+dependencies = ["common", "backend"]
+
+[[package]]
+name = "common"
+version = "1.0"
+groups = ["default"]
+dependencies = ["shared"]
+
+[[package]]
+name = "backend"
+version = "1.0"
+groups = ["default"]
+marker = "sys_platform == 'win32'"
+
+[[package]]
+name = "backend"
+version = "2.0"
+groups = ["default"]
+marker = "platform_system == 'Linux'"
+
+[[package]]
+name = "certs"
+version = "1.0"
+groups = ["default"]
+
+[[package]]
+name = "debug"
+version = "1.0"
+groups = ["dev"]
+
+[[package]]
+name = "replacement"
+version = "2.0"
+groups = ["default"]
+
+[[package]]
+name = "ignored"
+version = "1.0"
+groups = ["default"]

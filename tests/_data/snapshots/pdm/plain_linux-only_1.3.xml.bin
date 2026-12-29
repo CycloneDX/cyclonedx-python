@@ -1,0 +1,45 @@
+<?xml version="1.0" ?>
+<bom xmlns="http://cyclonedx.org/schema/bom/1.3" version="1">
+  <metadata>
+    <tools>
+      <tool>
+        <vendor>CycloneDX</vendor>
+        <name>cyclonedx-py</name>
+        <version>thisVersion-testing</version>
+      </tool>
+      <tool>
+        <vendor>CycloneDX</vendor>
+        <name>cyclonedx-python-lib</name>
+        <version>libVersion-testing</version>
+      </tool>
+    </tools>
+    <component type="application" bom-ref="linux-only">
+      <name>linux-only</name>
+      <version>1.0</version>
+    </component>
+    <properties>
+      <property name="cdx:reproducible">true</property>
+    </properties>
+  </metadata>
+  <components>
+    <component type="library" bom-ref="helper@1.0">
+      <name>helper</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/helper@1.0</purl>
+    </component>
+    <component type="library" bom-ref="required@1.0">
+      <name>required</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/required@1.0</purl>
+    </component>
+  </components>
+  <dependencies>
+    <dependency ref="helper@1.0"/>
+    <dependency ref="linux-only">
+      <dependency ref="required@1.0"/>
+    </dependency>
+    <dependency ref="required@1.0">
+      <dependency ref="helper@1.0"/>
+    </dependency>
+  </dependencies>
+</bom>

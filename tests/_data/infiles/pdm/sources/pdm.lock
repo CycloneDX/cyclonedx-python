@@ -1,0 +1,54 @@
+[metadata]
+groups = ["default"]
+lock_version = "4.4"
+
+[[package]]
+name = "local"
+version = "1.0"
+path = "./local"
+
+[[package]]
+name = "other"
+version = "1.0"
+path = "./other lib"
+
+[[package]]
+name = "repo"
+version = "2.0"
+git = "https://user:password@example.org/team@dept/demo.git"
+ref = "main"
+subdirectory = "src/main"
+revision = "0123456789abcdef0123456789abcdef01234567"
+
+[[package]]
+name = "repo"
+version = "2.0"
+git = "https://example.org/team@dept/demo.git"
+ref = "main"
+subdirectory = "src/other"
+
+[[package]]
+name = "unversioned"
+version = "1.0"
+git = "https://example.org/team@dept/demo.git"
+
+[[package]]
+name = "archive"
+version = "1.0"
+url = "https://example.org/lib.zip#sha256=abcd"
+files = [
+    {url = "https://user:password@example.org/lib.whl?signature=secret", hash = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {url = "file:///home/user/lib.tar.gz", hash = "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+]
+
+[[package]]
+name = "wheel"
+version = "1.0"
+url = "https://example.org/old.whl"
+marker = "python_version < '3.11'"
+
+[[package]]
+name = "wheel"
+version = "1.0"
+url = "https://example.org/new.whl"
+marker = "python_version >= '3.11'"

@@ -1,0 +1,24 @@
+[metadata]
+groups = ["default"]
+lock_version = "4.3"
+
+[[metadata.targets]]
+platform = "linux"
+implementation = "cpython"
+requires_python = ">=3.9"
+
+[[package]]
+name = "required"
+version = "1.0"
+dependencies = [
+    "helper; 'lin' in sys_platform",
+    "helper; sys_platform in 'win32|linux'",
+    "absent; 'lin' not in sys_platform",
+    "absent; os_name in 'nt'",
+    "absent; platform_system not in 'Linux,Darwin'",
+    "absent; platform_python_implementation == 'PyPy'",
+]
+
+[[package]]
+name = "helper"
+version = "1.0"

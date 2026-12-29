@@ -1,0 +1,45 @@
+<?xml version="1.0" ?>
+<bom xmlns="http://cyclonedx.org/schema/bom/1.0" version="1">
+  <components>
+    <component type="library">
+      <name>archive</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/archive@1.0?download_url=https://example.org/lib.zip</purl>
+      <modified>false</modified>
+    </component>
+    <component type="library">
+      <name>local</name>
+      <version>1.0</version>
+      <modified>false</modified>
+    </component>
+    <component type="library">
+      <name>other</name>
+      <version>1.0</version>
+      <modified>false</modified>
+    </component>
+    <component type="library">
+      <name>repo</name>
+      <version>2.0</version>
+      <purl>pkg:pypi/repo@2.0?vcs_url=git%2Bhttps://example.org/team%40dept/demo.git%400123456789abcdef0123456789abcdef01234567#src/main</purl>
+      <modified>false</modified>
+    </component>
+    <component type="library">
+      <name>unversioned</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/unversioned@1.0?vcs_url=git%2Bhttps://example.org/team%40dept/demo.git</purl>
+      <modified>false</modified>
+    </component>
+    <component type="library">
+      <name>wheel</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/wheel@1.0?download_url=https://example.org/old.whl</purl>
+      <modified>false</modified>
+    </component>
+    <component type="library">
+      <name>wheel</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/wheel@1.0?download_url=https://example.org/new.whl</purl>
+      <modified>false</modified>
+    </component>
+  </components>
+</bom>

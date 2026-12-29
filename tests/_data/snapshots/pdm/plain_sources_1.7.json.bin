@@ -1,0 +1,205 @@
+{
+  "components": [
+    {
+      "bom-ref": "archive@1.0",
+      "externalReferences": [
+        {
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "type": "distribution",
+          "url": "https://example.org/lib.whl"
+        },
+        {
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          ],
+          "type": "distribution",
+          "url": "lib.tar.gz"
+        }
+      ],
+      "name": "archive",
+      "purl": "pkg:pypi/archive@1.0?download_url=https://example.org/lib.zip",
+      "type": "library",
+      "version": "1.0"
+    },
+    {
+      "bom-ref": "local@1.0",
+      "name": "local",
+      "type": "library",
+      "version": "1.0"
+    },
+    {
+      "bom-ref": "other@1.0",
+      "name": "other",
+      "type": "library",
+      "version": "1.0"
+    },
+    {
+      "bom-ref": "repo@2.0",
+      "name": "repo",
+      "purl": "pkg:pypi/repo@2.0?vcs_url=git%2Bhttps://example.org/team%40dept/demo.git%400123456789abcdef0123456789abcdef01234567#src/main",
+      "type": "library",
+      "version": "2.0"
+    },
+    {
+      "bom-ref": "unversioned@1.0",
+      "name": "unversioned",
+      "purl": "pkg:pypi/unversioned@1.0?vcs_url=git%2Bhttps://example.org/team%40dept/demo.git",
+      "type": "library",
+      "version": "1.0"
+    },
+    {
+      "bom-ref": "wheel@1.0",
+      "name": "wheel",
+      "purl": "pkg:pypi/wheel@1.0?download_url=https://example.org/old.whl",
+      "type": "library",
+      "version": "1.0"
+    },
+    {
+      "bom-ref": "wheel@1.0#1",
+      "name": "wheel",
+      "purl": "pkg:pypi/wheel@1.0?download_url=https://example.org/new.whl",
+      "type": "library",
+      "version": "1.0"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "archive@1.0"
+    },
+    {
+      "ref": "local@1.0"
+    },
+    {
+      "dependsOn": [
+        "archive@1.0",
+        "local@1.0",
+        "other@1.0",
+        "repo@2.0",
+        "unversioned@1.0",
+        "wheel@1.0",
+        "wheel@1.0#1"
+      ],
+      "ref": "origins"
+    },
+    {
+      "ref": "other@1.0"
+    },
+    {
+      "ref": "repo@2.0"
+    },
+    {
+      "ref": "unversioned@1.0"
+    },
+    {
+      "ref": "wheel@1.0"
+    },
+    {
+      "ref": "wheel@1.0#1"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "origins",
+      "externalReferences": [
+        {
+          "comment": "from pyproject urls: Documentation",
+          "type": "documentation",
+          "url": "https://example.org/docs?v=2#/api/foo"
+        },
+        {
+          "comment": "from pyproject urls: Repository",
+          "type": "vcs",
+          "url": "git+https://example.org/origins.git"
+        },
+        {
+          "comment": "from pyproject urls: Homepage",
+          "type": "website",
+          "url": "https://example.org/project#readme"
+        }
+      ],
+      "name": "origins",
+      "type": "application",
+      "version": "1.0"
+    },
+    "properties": [
+      {
+        "name": "cdx:reproducible",
+        "value": "true"
+      }
+    ],
+    "tools": {
+      "components": [
+        {
+          "description": "CycloneDX Software Bill of Materials (SBOM) generator for Python projects and environments",
+          "externalReferences": [
+            {
+              "type": "build-system",
+              "url": "https://github.com/CycloneDX/cyclonedx-python/actions"
+            },
+            {
+              "type": "distribution",
+              "url": "https://pypi.org/project/cyclonedx-bom/"
+            },
+            {
+              "type": "documentation",
+              "url": "https://cyclonedx-bom-tool.readthedocs.io/"
+            },
+            {
+              "type": "issue-tracker",
+              "url": "https://github.com/CycloneDX/cyclonedx-python/issues"
+            },
+            {
+              "type": "license",
+              "url": "https://github.com/CycloneDX/cyclonedx-python/blob/main/LICENSE"
+            },
+            {
+              "type": "release-notes",
+              "url": "https://github.com/CycloneDX/cyclonedx-python/blob/main/CHANGELOG.md"
+            },
+            {
+              "type": "vcs",
+              "url": "https://github.com/CycloneDX/cyclonedx-python/"
+            },
+            {
+              "type": "website",
+              "url": "https://github.com/CycloneDX/cyclonedx-python/#readme"
+            }
+          ],
+          "group": "CycloneDX",
+          "licenses": [
+            {
+              "license": {
+                "acknowledgement": "declared",
+                "id": "Apache-2.0"
+              }
+            }
+          ],
+          "name": "cyclonedx-py",
+          "type": "application",
+          "version": "thisVersion-testing"
+        },
+        {
+          "description": "stripped",
+          "externalReferences": [   ],
+          "group": "CycloneDX",
+          "licenses": [   ],
+          "name": "cyclonedx-python-lib",
+          "type": "library",
+          "version": "libVersion-testing"
+        }
+      ]
+    }
+  },
+  "version": 1,
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7"
+}

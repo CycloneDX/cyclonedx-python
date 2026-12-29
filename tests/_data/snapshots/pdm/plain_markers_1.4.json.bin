@@ -1,0 +1,179 @@
+{
+  "components": [
+    {
+      "bom-ref": "backend@1.0",
+      "name": "backend",
+      "purl": "pkg:pypi/backend@1.0",
+      "type": "library",
+      "version": "1.0"
+    },
+    {
+      "bom-ref": "backend@2.0",
+      "name": "backend",
+      "purl": "pkg:pypi/backend@2.0",
+      "type": "library",
+      "version": "2.0"
+    },
+    {
+      "bom-ref": "certs@1.0",
+      "name": "certs",
+      "purl": "pkg:pypi/certs@1.0",
+      "type": "library",
+      "version": "1.0"
+    },
+    {
+      "bom-ref": "client@1.0",
+      "name": "client",
+      "purl": "pkg:pypi/client@1.0",
+      "type": "library",
+      "version": "1.0"
+    },
+    {
+      "bom-ref": "common@1.0",
+      "name": "common",
+      "purl": "pkg:pypi/common@1.0",
+      "type": "library",
+      "version": "1.0"
+    },
+    {
+      "bom-ref": "replacement@2.0",
+      "name": "replacement",
+      "purl": "pkg:pypi/replacement@2.0",
+      "type": "library",
+      "version": "2.0"
+    },
+    {
+      "bom-ref": "shared@1.0",
+      "name": "shared",
+      "purl": "pkg:pypi/shared@1.0",
+      "type": "library",
+      "version": "1.0"
+    },
+    {
+      "bom-ref": "unix-client@1.0",
+      "name": "unix-client",
+      "purl": "pkg:pypi/unix-client@1.0",
+      "type": "library",
+      "version": "1.0"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "backend@1.0"
+    },
+    {
+      "ref": "backend@2.0"
+    },
+    {
+      "ref": "certs@1.0"
+    },
+    {
+      "dependsOn": [
+        "backend@1.0",
+        "certs@1.0",
+        "common@1.0",
+        "shared@1.0"
+      ],
+      "ref": "client@1.0"
+    },
+    {
+      "dependsOn": [
+        "shared@1.0"
+      ],
+      "ref": "common@1.0"
+    },
+    {
+      "dependsOn": [
+        "backend@1.0",
+        "backend@2.0",
+        "client@1.0",
+        "replacement@2.0",
+        "unix-client@1.0"
+      ],
+      "ref": "multi-target"
+    },
+    {
+      "ref": "replacement@2.0"
+    },
+    {
+      "dependsOn": [
+        "backend@1.0",
+        "backend@2.0",
+        "common@1.0"
+      ],
+      "ref": "shared@1.0"
+    },
+    {
+      "dependsOn": [
+        "backend@2.0",
+        "shared@1.0"
+      ],
+      "ref": "unix-client@1.0"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "multi-target",
+      "name": "multi-target",
+      "type": "application",
+      "version": "0.1.0"
+    },
+    "properties": [
+      {
+        "name": "cdx:reproducible",
+        "value": "true"
+      }
+    ],
+    "tools": [
+      {
+        "externalReferences": [
+          {
+            "type": "build-system",
+            "url": "https://github.com/CycloneDX/cyclonedx-python/actions"
+          },
+          {
+            "type": "distribution",
+            "url": "https://pypi.org/project/cyclonedx-bom/"
+          },
+          {
+            "type": "documentation",
+            "url": "https://cyclonedx-bom-tool.readthedocs.io/"
+          },
+          {
+            "type": "issue-tracker",
+            "url": "https://github.com/CycloneDX/cyclonedx-python/issues"
+          },
+          {
+            "type": "license",
+            "url": "https://github.com/CycloneDX/cyclonedx-python/blob/main/LICENSE"
+          },
+          {
+            "type": "release-notes",
+            "url": "https://github.com/CycloneDX/cyclonedx-python/blob/main/CHANGELOG.md"
+          },
+          {
+            "type": "vcs",
+            "url": "https://github.com/CycloneDX/cyclonedx-python/"
+          },
+          {
+            "type": "website",
+            "url": "https://github.com/CycloneDX/cyclonedx-python/#readme"
+          }
+        ],
+        "name": "cyclonedx-py",
+        "vendor": "CycloneDX",
+        "version": "thisVersion-testing"
+      },
+      {
+        "externalReferences": [   ],
+        "name": "cyclonedx-python-lib",
+        "vendor": "CycloneDX",
+        "version": "libVersion-testing"
+      }
+    ]
+  },
+  "version": 1,
+  "$schema": "http://cyclonedx.org/schema/bom-1.4.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4"
+}

@@ -1,0 +1,97 @@
+<?xml version="1.0" ?>
+<bom xmlns="http://cyclonedx.org/schema/bom/1.3" version="1">
+  <metadata>
+    <tools>
+      <tool>
+        <vendor>CycloneDX</vendor>
+        <name>cyclonedx-py</name>
+        <version>thisVersion-testing</version>
+      </tool>
+      <tool>
+        <vendor>CycloneDX</vendor>
+        <name>cyclonedx-python-lib</name>
+        <version>libVersion-testing</version>
+      </tool>
+    </tools>
+    <component type="application" bom-ref="multi-target">
+      <name>multi-target</name>
+      <version>0.1.0</version>
+    </component>
+    <properties>
+      <property name="cdx:reproducible">true</property>
+    </properties>
+  </metadata>
+  <components>
+    <component type="library" bom-ref="backend@1.0">
+      <name>backend</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/backend@1.0</purl>
+    </component>
+    <component type="library" bom-ref="backend@2.0">
+      <name>backend</name>
+      <version>2.0</version>
+      <purl>pkg:pypi/backend@2.0</purl>
+    </component>
+    <component type="library" bom-ref="certs@1.0">
+      <name>certs</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/certs@1.0</purl>
+    </component>
+    <component type="library" bom-ref="client@1.0">
+      <name>client</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/client@1.0</purl>
+    </component>
+    <component type="library" bom-ref="common@1.0">
+      <name>common</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/common@1.0</purl>
+    </component>
+    <component type="library" bom-ref="replacement@2.0">
+      <name>replacement</name>
+      <version>2.0</version>
+      <purl>pkg:pypi/replacement@2.0</purl>
+    </component>
+    <component type="library" bom-ref="shared@1.0">
+      <name>shared</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/shared@1.0</purl>
+    </component>
+    <component type="library" bom-ref="unix-client@1.0">
+      <name>unix-client</name>
+      <version>1.0</version>
+      <purl>pkg:pypi/unix-client@1.0</purl>
+    </component>
+  </components>
+  <dependencies>
+    <dependency ref="backend@1.0"/>
+    <dependency ref="backend@2.0"/>
+    <dependency ref="certs@1.0"/>
+    <dependency ref="client@1.0">
+      <dependency ref="backend@1.0"/>
+      <dependency ref="certs@1.0"/>
+      <dependency ref="common@1.0"/>
+      <dependency ref="shared@1.0"/>
+    </dependency>
+    <dependency ref="common@1.0">
+      <dependency ref="shared@1.0"/>
+    </dependency>
+    <dependency ref="multi-target">
+      <dependency ref="backend@1.0"/>
+      <dependency ref="backend@2.0"/>
+      <dependency ref="client@1.0"/>
+      <dependency ref="replacement@2.0"/>
+      <dependency ref="unix-client@1.0"/>
+    </dependency>
+    <dependency ref="replacement@2.0"/>
+    <dependency ref="shared@1.0">
+      <dependency ref="backend@1.0"/>
+      <dependency ref="backend@2.0"/>
+      <dependency ref="common@1.0"/>
+    </dependency>
+    <dependency ref="unix-client@1.0">
+      <dependency ref="backend@2.0"/>
+      <dependency ref="shared@1.0"/>
+    </dependency>
+  </dependencies>
+</bom>

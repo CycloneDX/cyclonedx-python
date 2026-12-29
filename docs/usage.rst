@@ -378,14 +378,22 @@ For PDM
 
 Run ``cyclonedx-py pdm [project-directory]`` to build an SBOM without installing the project.
 The command reads a named PEP 621 project from ``pyproject.toml`` and a native `PDM`_ lockfile
-(``pdm.lock``, format 4.x) in the project directory (default: ``.``). It does not read ``pylock.toml``.
+(``pdm.lock``, format 4.x starting at 4.3) in the project directory (default: ``.``).
+Earlier formats store file hashes separately and are not supported. It does not read ``pylock.toml``.
 
-The SBOM covers production dependencies in the ``default`` group and retains locked candidates for other platforms.
-It excludes packages used only by development or unselected optional groups.
+The SBOM follows dependencies from the ``default`` group across the project's Python and platform targets.
+It excludes packages reachable only from development or unselected optional groups.
 For a lockfile covering multiple groups, each package must have a ``groups`` field.
 Regenerate the lockfile with PDM's ``inherit_metadata`` strategy if this information is missing.
-The command uses the locked versions and dependency markers across the project's Python and platform targets.
-An unconditional dependency without a matching locked package is reported as an error.
+If a dependency applies on a production path but has no matching locked package, the command reports an error.
+Each package must satisfy its own ``requires_python`` and marker on a path compatible with the project
+and its lock targets. Without a platform constraint, the report includes the platforms
+represented in the lock and does not check for wheels on other operating systems.
+The report combines the dependency paths for all selected targets.
+
+Remote archives and repositories are recorded in PackageURL qualifiers. Use ``--short-PURLs`` to omit them.
+Local paths have no PackageURL. The report omits URL credentials and arbitrary query data, retaining only
+simple version and language selectors.
 
 To report the packages installed in a PDM virtual environment, use the ``environment`` subcommand as shown above.
 

@@ -1,0 +1,10 @@
+[project]
+name = "linux-only"
+version = "1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "required",
+    "windows; sys_platform == 'win32'",
+    "pypy; platform_python_implementation == 'PyPy'",
+    "old; python_version < '3.10'",
+]
