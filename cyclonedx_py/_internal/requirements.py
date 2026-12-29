@@ -20,14 +20,24 @@ from argparse import OPTIONAL, ArgumentParser
 from collections.abc import Generator, Iterable
 from functools import reduce
 from itertools import chain
-from os import unlink
+from os import getcwd, unlink
+from os.path import abspath, basename, dirname, isdir, isfile, join
+from re import fullmatch as re_fullmatch
 from textwrap import dedent
 from typing import TYPE_CHECKING, Any, Optional
+from urllib.parse import unquote, urlsplit
 
 from cyclonedx.exception.model import InvalidUriException, UnknownHashTypeException
 from cyclonedx.model import ExternalReference, ExternalReferenceType, HashType, Property, XsUri
 from cyclonedx.model.component import Component, ComponentType
 from packageurl import PackageURL
+from packaging.utils import (
+    InvalidSdistFilename,
+    InvalidWheelFilename,
+    canonicalize_name,
+    parse_sdist_filename,
+    parse_wheel_filename,
+)
 from pip_requirements_parser import RequirementsFile  # type:ignore[import-untyped]
 
 from . import BomBuilder, PropertyName, PurlTypePypi
@@ -37,6 +47,7 @@ from .utils.io import io2file
 from .utils.packaging import normalize_packagename
 from .utils.pyproject import pyproject_file2component
 from .utils.secret import redact_auth_from_url
+from .utils.toml import toml_loads
 
 if TYPE_CHECKING:  # pragma: no cover
     from logging import Logger
@@ -128,20 +139,22 @@ class RequirementsBB(BomBuilder):
             finally:
                 unlink(rt)
             del rt, stdin
+            base_dir = getcwd()
         else:
             rf = RequirementsFile.from_file(requirements_file, include_nested=True)
+            base_dir = dirname(abspath(requirements_file))
 
-        return self._make_bom(rc, rf)
+        return self._make_bom(rc, rf, base_dir)
 
-    def _make_bom(self, root_c: Optional['Component'], rf: 'RequirementsFile') -> 'Bom':
+    def _make_bom(self, root_c: Optional['Component'], rf: 'RequirementsFile', base_dir: str) -> 'Bom':
         bom = make_bom()
         bom.metadata.component = root_c
         self._logger.debug('root-component: %r', root_c)
-        self._add_components(bom, rf)
+        self._add_components(bom, rf, base_dir)
 
         return bom
 
-    def _add_components(self, bom: 'Bom', rf: 'RequirementsFile') -> None:
+    def _add_components(self, bom: 'Bom', rf: 'RequirementsFile', base_dir: str) -> None:
         index_url = redact_auth_from_url(reduce(
             lambda c, i: i.options.get('index_url') or c, rf.options, self._index_url
         ).rstrip('/'))
@@ -155,7 +168,7 @@ class RequirementsBB(BomBuilder):
         self._logger.debug('extra_index_urls = %r', extra_index_urls)
 
         for requirement in rf.requirements:
-            component = self._make_component(requirement, index_url, extra_index_urls)
+            component = self._make_component(requirement, index_url, extra_index_urls, base_dir)
             self._logger.info('add component for line %r', requirement.line)
             self._logger.debug('add component: %r', component)
             if not component.version and not requirement.is_url:
@@ -170,16 +183,126 @@ class RequirementsBB(BomBuilder):
                 self._logger.debug('skipping hash %s', hash, exc_info=error)
                 del error
 
-    def _make_component(self, req: 'InstallRequirement',
-                        index_url: str, extra_index_urls: frozenset[str]) -> 'Component':
+    @staticmethod
+    def __archive_name_version(url: str) -> Optional[tuple[str, str]]:
+        # Infer name/version from a wheel/sdist filename, e.g. a PEP 508
+        # direct reference `pkg @ https://.../pkg-1.2-py3-none-any.whl`,
+        # which carries no `==` pin for `get_pinned_version` to return.
+        filename = unquote(urlsplit(url).path.rsplit('/', 1)[-1])
+        try:
+            if filename.endswith('.whl'):
+                dist_name, dist_version, _, _ = parse_wheel_filename(filename)
+            elif filename.endswith(('.tar.gz', '.zip')):
+                dist_name, dist_version = parse_sdist_filename(filename)
+            else:
+                return None
+        except (InvalidSdistFilename, InvalidWheelFilename, ValueError):
+            return None
+        return dist_name, str(dist_version)
+
+    @staticmethod
+    def __vcs_requested_revision(url: str) -> Optional[str]:
+        # pip VCS syntax: `<vcs>+<transport>://<host>/<path>@<revision>#<fragment>`
+        # The revision follows the first `@` in the path; any `@` in the
+        # authority (e.g. `git+ssh://git@github.com/...`) is not part of it.
+        # Revisions may contain slashes, e.g. `@releases/tag/v3.7.1`.
+        path = urlsplit(url).path
+        if '@' not in path:
+            return None
+        revision = unquote(path.partition('@')[2]).strip('/')
+        return revision or None
+
+    def __local_pyproject_name_version(self, req: 'InstallRequirement',
+                                       base_dir: str) -> tuple[Optional[str], Optional[str]]:
+        # Editable/local directory requirements may carry no name at all
+        # (e.g. `-e ./src/backend/base` as exported by uv). Read the
+        # package metadata from the local pyproject.toml when readable.
+        if not req.link:
+            return None, None
+        local_path = unquote(urlsplit(req.link.url).path or req.link.url)
+        if not local_path.startswith('/'):
+            local_path = join(base_dir, local_path)
+        if isdir(local_path):
+            pyproject_file = join(local_path, 'pyproject.toml')
+        elif basename(local_path) == 'pyproject.toml':
+            pyproject_file = local_path
+        else:
+            return None, None
+        if not isfile(pyproject_file):
+            return None, None
+        try:
+            with open(pyproject_file, encoding='utf8', errors='replace') as pyproject_fh:
+                data = toml_loads(pyproject_fh.read())
+        except (OSError, ValueError) as error:
+            self._logger.debug('failed reading local pyproject: %s', pyproject_file, exc_info=error)
+            del error
+            return None, None
+        for table in (data.get('project'), data.get('tool', {}).get('poetry')):
+            if isinstance(table, dict) and isinstance(table.get('name'), str):
+                table_version = table.get('version')
+                return table['name'], table_version if isinstance(table_version, str) else None
+        return None, None
+
+    def __resolve_name_version(self, req: 'InstallRequirement', is_local: bool,
+                               base_dir: str) -> tuple[Optional[str], Optional[str], list[Property]]:
         name = req.name
         version = req.get_pinned_version or None
+        properties: list[Property] = []
+        if req.is_vcs_url and req.link:
+            # A VCS revision is not a package version, so do not emit it as
+            # Component.version. Preserve it the same way the environment
+            # and poetry builders do: requested revision property, plus a
+            # commit-id property when the revision is a pinned commit.
+            # The PURL `vcs_url` qualifier already carries `@<revision>`.
+            revision = self.__vcs_requested_revision(req.link.url)
+            if revision:
+                properties.append(Property(
+                    name=PropertyName.PythonPackageSourceVcsRequestedRevision.value,
+                    value=revision))
+                if re_fullmatch(r'[0-9a-fA-F]{7,64}', revision):
+                    properties.append(Property(
+                        name=PropertyName.PythonPackageSourceVcsCommitId.value,
+                        value=revision))
+        elif version is None and req.link:
+            archive = self.__archive_name_version(req.link.url)
+            if archive is not None:
+                archive_name, archive_version = archive
+                # Only trust the filename version when it belongs to the
+                # named requirement; a mismatch stays unversioned rather
+                # than assigning a potentially incorrect SBOM version.
+                if name is None or canonicalize_name(name) == canonicalize_name(archive_name):
+                    name = name or archive_name
+                    version = archive_version
+
+        if name is None and is_local:
+            name, local_version = self.__local_pyproject_name_version(req, base_dir)
+            version = version or local_version
+        if req.is_editable:
+            properties.append(Property(
+                name=PropertyName.PythonPackageSourceLocalEditable.value,
+                value='true'))
+        if name is None:
+            self._logger.warning(
+                'could not determine package name for requirements line %s: %r',
+                req.line_number, redact_auth_from_url(req.line))
+        return name, version, properties
+
+    def _make_component(self, req: 'InstallRequirement',
+                        index_url: str, extra_index_urls: frozenset[str], base_dir: str) -> 'Component':
         hashes = list(self.__hashes4req(req))
         external_references = []
         purl_qualifiers = {}  # see https://github.com/package-url/purl-spec/blob/master/PURL-SPECIFICATION.rst
+        properties = [Property(
+            name=PropertyName.PythonPackageExtra.value,
+            value=normalize_packagename(extra)
+        ) for extra in req.extras]
 
         # workaround for https://github.com/nexB/pip-requirements-parser/issues/24
         is_local = req.is_local_path and (not req.link or req.link.scheme in ['', 'file'])
+
+        name, version, resolved_properties = self.__resolve_name_version(req, is_local, base_dir)
+        properties.extend(resolved_properties)
+
         try:
             if is_local:
                 external_references.append(ExternalReference(
@@ -225,13 +348,10 @@ class RequirementsBB(BomBuilder):
             version=version,
             purl=PackageURL(
                 type=PurlTypePypi,
-                name=req.name,
+                name=name,
                 version=version,
                 qualifiers=purl_qualifiers
             ) if not is_local and name else None,
             external_references=external_references,
-            properties=(Property(
-                name=PropertyName.PythonPackageExtra.value,
-                value=normalize_packagename(extra)
-            ) for extra in req.extras)
+            properties=properties
         )

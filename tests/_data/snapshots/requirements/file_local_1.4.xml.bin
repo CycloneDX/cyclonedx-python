@@ -99,6 +99,17 @@
         </reference>
       </externalReferences>
     </component>
+    <component type="library" bom-ref="requirements-L17">
+      <name>numpy</name>
+      <version>1.26.1</version>
+      <description>requirements line 17: ./downloads/numpy-1.26.1.tar.gz</description>
+      <externalReferences>
+        <reference type="other">
+          <url>./downloads/numpy-1.26.1.tar.gz</url>
+          <comment>explicit local path</comment>
+        </reference>
+      </externalReferences>
+    </component>
     <component type="library" bom-ref="requirements-L14">
       <name>numpy</name>
       <version>1.9.2</version>
@@ -120,16 +131,9 @@
           <comment>explicit dist url</comment>
         </reference>
       </externalReferences>
-    </component>
-    <component type="library" bom-ref="requirements-L17">
-      <name>unknown</name>
-      <description>requirements line 17: ./downloads/numpy-1.26.1.tar.gz</description>
-      <externalReferences>
-        <reference type="other">
-          <url>./downloads/numpy-1.26.1.tar.gz</url>
-          <comment>explicit local path</comment>
-        </reference>
-      </externalReferences>
+      <properties>
+        <property name="cdx:python:package:source:vcs:requested_revision">main</property>
+      </properties>
     </component>
     <component type="library" bom-ref="requirements-L2">
       <name>unknown</name>
@@ -163,6 +167,9 @@
           <comment>explicit local path</comment>
         </reference>
       </externalReferences>
+      <properties>
+        <property name="cdx:python:package:source:local:editable">true</property>
+      </properties>
     </component>
   </components>
   <dependencies>

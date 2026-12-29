@@ -11,8 +11,9 @@
         }
       ],
       "name": "my-other-package",
-      "purl": "pkg:pypi/my-other-package?download_url=https://pypackages.acme.org/my-other-package-1.2.3.tar.gz",
-      "type": "library"
+      "purl": "pkg:pypi/my-other-package@1.2.3?download_url=https://pypackages.acme.org/my-other-package-1.2.3.tar.gz",
+      "type": "library",
+      "version": "1.2.3"
     },
     {
       "bom-ref": "requirements-L7",

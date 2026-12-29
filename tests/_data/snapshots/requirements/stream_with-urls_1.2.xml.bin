@@ -15,6 +15,18 @@
     </tools>
   </metadata>
   <components>
+    <component type="library" bom-ref="requirements-L21">
+      <name>numpy</name>
+      <version>1.26.1</version>
+      <description>requirements line 21: https://files.pythonhosted.org/packages/78/23/f78fd8311e0f710fe1d065d50b92ce0057fe877b8ed7fd41b28ad6865bfc/numpy-1.26.1.tar.gz</description>
+      <purl>pkg:pypi/numpy@1.26.1</purl>
+      <externalReferences>
+        <reference type="distribution">
+          <url>https://files.pythonhosted.org/packages/78/23/f78fd8311e0f710fe1d065d50b92ce0057fe877b8ed7fd41b28ad6865bfc/numpy-1.26.1.tar.gz</url>
+          <comment>explicit dist url</comment>
+        </reference>
+      </externalReferences>
+    </component>
     <component type="library" bom-ref="requirements-L13">
       <name>package-five</name>
       <version/>
@@ -83,17 +95,6 @@
       <externalReferences>
         <reference type="vcs">
           <url>git+https://github.com/path/to/package-two@master#egg=package-two</url>
-          <comment>explicit dist url</comment>
-        </reference>
-      </externalReferences>
-    </component>
-    <component type="library" bom-ref="requirements-L21">
-      <name>unknown</name>
-      <version/>
-      <description>requirements line 21: https://files.pythonhosted.org/packages/78/23/f78fd8311e0f710fe1d065d50b92ce0057fe877b8ed7fd41b28ad6865bfc/numpy-1.26.1.tar.gz</description>
-      <externalReferences>
-        <reference type="distribution">
-          <url>https://files.pythonhosted.org/packages/78/23/f78fd8311e0f710fe1d065d50b92ce0057fe877b8ed7fd41b28ad6865bfc/numpy-1.26.1.tar.gz</url>
           <comment>explicit dist url</comment>
         </reference>
       </externalReferences>

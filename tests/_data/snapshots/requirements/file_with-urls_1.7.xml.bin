@@ -99,6 +99,18 @@
     </properties>
   </metadata>
   <components>
+    <component type="library" bom-ref="requirements-L21">
+      <name>numpy</name>
+      <version>1.26.1</version>
+      <description>requirements line 21: https://files.pythonhosted.org/packages/78/23/f78fd8311e0f710fe1d065d50b92ce0057fe877b8ed7fd41b28ad6865bfc/numpy-1.26.1.tar.gz</description>
+      <purl>pkg:pypi/numpy@1.26.1</purl>
+      <externalReferences>
+        <reference type="distribution">
+          <url>https://files.pythonhosted.org/packages/78/23/f78fd8311e0f710fe1d065d50b92ce0057fe877b8ed7fd41b28ad6865bfc/numpy-1.26.1.tar.gz</url>
+          <comment>explicit dist url</comment>
+        </reference>
+      </externalReferences>
+    </component>
     <component type="library" bom-ref="requirements-L13">
       <name>package-five</name>
       <description>requirements line 13: git+https://github.com/containerbuildsystem/osbs-client@2bd03f4e0e5edc474b6236c5c128620d988f79a3#egg=package-five</description>
@@ -109,6 +121,10 @@
           <comment>explicit dist url</comment>
         </reference>
       </externalReferences>
+      <properties>
+        <property name="cdx:python:package:source:vcs:commit_id">2bd03f4e0e5edc474b6236c5c128620d988f79a3</property>
+        <property name="cdx:python:package:source:vcs:requested_revision">2bd03f4e0e5edc474b6236c5c128620d988f79a3</property>
+      </properties>
     </component>
     <component type="library" bom-ref="requirements-L11">
       <name>package-four</name>
@@ -120,6 +136,9 @@
           <comment>explicit dist url</comment>
         </reference>
       </externalReferences>
+      <properties>
+        <property name="cdx:python:package:source:vcs:requested_revision">releases/tag/v3.7.1</property>
+      </properties>
     </component>
     <component type="library" bom-ref="requirements-L5">
       <name>package-one</name>
@@ -131,6 +150,10 @@
           <comment>explicit dist url</comment>
         </reference>
       </externalReferences>
+      <properties>
+        <property name="cdx:python:package:source:vcs:commit_id">41b95ec</property>
+        <property name="cdx:python:package:source:vcs:requested_revision">41b95ec</property>
+      </properties>
     </component>
     <component type="library" bom-ref="requirements-L28">
       <name>package-six</name>
@@ -142,6 +165,9 @@
           <comment>explicit dist url</comment>
         </reference>
       </externalReferences>
+      <properties>
+        <property name="cdx:python:package:source:vcs:requested_revision">0.1</property>
+      </properties>
     </component>
     <component type="library" bom-ref="requirements-L9">
       <name>package-three</name>
@@ -153,6 +179,9 @@
           <comment>explicit dist url</comment>
         </reference>
       </externalReferences>
+      <properties>
+        <property name="cdx:python:package:source:vcs:requested_revision">0.1</property>
+      </properties>
     </component>
     <component type="library" bom-ref="requirements-L7">
       <name>package-two</name>
@@ -164,16 +193,9 @@
           <comment>explicit dist url</comment>
         </reference>
       </externalReferences>
-    </component>
-    <component type="library" bom-ref="requirements-L21">
-      <name>unknown</name>
-      <description>requirements line 21: https://files.pythonhosted.org/packages/78/23/f78fd8311e0f710fe1d065d50b92ce0057fe877b8ed7fd41b28ad6865bfc/numpy-1.26.1.tar.gz</description>
-      <externalReferences>
-        <reference type="distribution">
-          <url>https://files.pythonhosted.org/packages/78/23/f78fd8311e0f710fe1d065d50b92ce0057fe877b8ed7fd41b28ad6865bfc/numpy-1.26.1.tar.gz</url>
-          <comment>explicit dist url</comment>
-        </reference>
-      </externalReferences>
+      <properties>
+        <property name="cdx:python:package:source:vcs:requested_revision">master</property>
+      </properties>
     </component>
     <component type="library" bom-ref="requirements-L25">
       <name>urllib3</name>

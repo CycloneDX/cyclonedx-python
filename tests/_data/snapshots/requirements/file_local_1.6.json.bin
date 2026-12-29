@@ -14,6 +14,20 @@
       "type": "library"
     },
     {
+      "bom-ref": "requirements-L17",
+      "description": "requirements line 17: ./downloads/numpy-1.26.1.tar.gz",
+      "externalReferences": [
+        {
+          "comment": "explicit local path",
+          "type": "other",
+          "url": "./downloads/numpy-1.26.1.tar.gz"
+        }
+      ],
+      "name": "numpy",
+      "type": "library",
+      "version": "1.26.1"
+    },
+    {
       "bom-ref": "requirements-L14",
       "description": "requirements line 14: ./downloads/numpy-1.9.2-cp34-none-win32.whl",
       "externalReferences": [
@@ -38,20 +52,13 @@
         }
       ],
       "name": "package-e",
-      "purl": "pkg:pypi/package-e?vcs_url=git%2Bfile:///path/to/local_pckages/e_vcs%40main%23egg%3Dpackage-e",
-      "type": "library"
-    },
-    {
-      "bom-ref": "requirements-L17",
-      "description": "requirements line 17: ./downloads/numpy-1.26.1.tar.gz",
-      "externalReferences": [
+      "properties": [
         {
-          "comment": "explicit local path",
-          "type": "other",
-          "url": "./downloads/numpy-1.26.1.tar.gz"
+          "name": "cdx:python:package:source:vcs:requested_revision",
+          "value": "main"
         }
       ],
-      "name": "unknown",
+      "purl": "pkg:pypi/package-e?vcs_url=git%2Bfile:///path/to/local_pckages/e_vcs%40main%23egg%3Dpackage-e",
       "type": "library"
     },
     {
@@ -97,6 +104,12 @@
         }
       ],
       "name": "unknown",
+      "properties": [
+        {
+          "name": "cdx:python:package:source:local:editable",
+          "value": "true"
+        }
+      ],
       "type": "library"
     }
   ],

@@ -1,6 +1,21 @@
 {
   "components": [
     {
+      "bom-ref": "requirements-L21",
+      "description": "requirements line 21: https://files.pythonhosted.org/packages/78/23/f78fd8311e0f710fe1d065d50b92ce0057fe877b8ed7fd41b28ad6865bfc/numpy-1.26.1.tar.gz",
+      "externalReferences": [
+        {
+          "comment": "explicit dist url",
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/78/23/f78fd8311e0f710fe1d065d50b92ce0057fe877b8ed7fd41b28ad6865bfc/numpy-1.26.1.tar.gz"
+        }
+      ],
+      "name": "numpy",
+      "purl": "pkg:pypi/numpy@1.26.1",
+      "type": "library",
+      "version": "1.26.1"
+    },
+    {
       "bom-ref": "requirements-L13",
       "description": "requirements line 13: git+https://github.com/containerbuildsystem/osbs-client@2bd03f4e0e5edc474b6236c5c128620d988f79a3#egg=package-five",
       "externalReferences": [
@@ -11,6 +26,16 @@
         }
       ],
       "name": "package-five",
+      "properties": [
+        {
+          "name": "cdx:python:package:source:vcs:commit_id",
+          "value": "2bd03f4e0e5edc474b6236c5c128620d988f79a3"
+        },
+        {
+          "name": "cdx:python:package:source:vcs:requested_revision",
+          "value": "2bd03f4e0e5edc474b6236c5c128620d988f79a3"
+        }
+      ],
       "purl": "pkg:pypi/package-five?vcs_url=git%2Bhttps://github.com/containerbuildsystem/osbs-client%402bd03f4e0e5edc474b6236c5c128620d988f79a3%23egg%3Dpackage-five",
       "type": "library"
     },
@@ -25,6 +50,12 @@
         }
       ],
       "name": "package-four",
+      "properties": [
+        {
+          "name": "cdx:python:package:source:vcs:requested_revision",
+          "value": "releases/tag/v3.7.1"
+        }
+      ],
       "purl": "pkg:pypi/package-four?vcs_url=git%2Bhttps://github.com/path/to/package-four%40releases/tag/v3.7.1%23egg%3Dpackage-four",
       "type": "library"
     },
@@ -39,6 +70,16 @@
         }
       ],
       "name": "package-one",
+      "properties": [
+        {
+          "name": "cdx:python:package:source:vcs:commit_id",
+          "value": "41b95ec"
+        },
+        {
+          "name": "cdx:python:package:source:vcs:requested_revision",
+          "value": "41b95ec"
+        }
+      ],
       "purl": "pkg:pypi/package-one?vcs_url=git%2Bhttps://github.com/path/to/package-one%4041b95ec%23egg%3Dpackage-one",
       "type": "library"
     },
@@ -53,6 +94,12 @@
         }
       ],
       "name": "package-six",
+      "properties": [
+        {
+          "name": "cdx:python:package:source:vcs:requested_revision",
+          "value": "0.1"
+        }
+      ],
       "purl": "pkg:pypi/package-six?vcs_url=git%2Bssh://git%40github.com/path/to/package-six%400.1%23egg%3Dpackage-six",
       "type": "library"
     },
@@ -67,6 +114,12 @@
         }
       ],
       "name": "package-three",
+      "properties": [
+        {
+          "name": "cdx:python:package:source:vcs:requested_revision",
+          "value": "0.1"
+        }
+      ],
       "purl": "pkg:pypi/package-three?vcs_url=git%2Bhttps://github.com/path/to/package-three%400.1%23egg%3Dpackage-three",
       "type": "library"
     },
@@ -81,20 +134,13 @@
         }
       ],
       "name": "package-two",
-      "purl": "pkg:pypi/package-two?vcs_url=git%2Bhttps://github.com/path/to/package-two%40master%23egg%3Dpackage-two",
-      "type": "library"
-    },
-    {
-      "bom-ref": "requirements-L21",
-      "description": "requirements line 21: https://files.pythonhosted.org/packages/78/23/f78fd8311e0f710fe1d065d50b92ce0057fe877b8ed7fd41b28ad6865bfc/numpy-1.26.1.tar.gz",
-      "externalReferences": [
+      "properties": [
         {
-          "comment": "explicit dist url",
-          "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/78/23/f78fd8311e0f710fe1d065d50b92ce0057fe877b8ed7fd41b28ad6865bfc/numpy-1.26.1.tar.gz"
+          "name": "cdx:python:package:source:vcs:requested_revision",
+          "value": "master"
         }
       ],
-      "name": "unknown",
+      "purl": "pkg:pypi/package-two?vcs_url=git%2Bhttps://github.com/path/to/package-two%40master%23egg%3Dpackage-two",
       "type": "library"
     },
     {
