@@ -74,6 +74,10 @@ def main() -> None:
         # with possibly unexpected license files
         # https://github.com/CycloneDX/cyclonedx-python/issues/868
         '../../_helpers/local_pckages/with-license-pep639_regression-issue868',
+        # with license files in `.dist-info/licenses/`
+        # https://github.com/CycloneDX/cyclonedx-python/issues/1171
+        '../../_helpers/local_pckages/with-license-pep639_issue1171-single',
+        '../../_helpers/local_pckages/with-license-pep639_issue1171-nested',
     )
 
 

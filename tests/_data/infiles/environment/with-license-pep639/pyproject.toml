@@ -34,4 +34,7 @@ classifiers = [
 "cryptography" = { }
 # with possibly unexpected license files
 "regression-issue868" = { path = "../../_helpers/local_pckages/with-license-pep639_regression-issue868" }
+# with license files in `.dist-info/licenses/`
+"issue1171-single" = { path = "../../_helpers/local_pckages/with-license-pep639_issue1171-single" }
+"issue1171-nested" = { path = "../../_helpers/local_pckages/with-license-pep639_issue1171-nested" }
 

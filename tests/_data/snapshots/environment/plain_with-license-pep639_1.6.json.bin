@@ -162,6 +162,32 @@
       "version": "43.0.1"
     },
     {
+      "bom-ref": "issue1171-nested==0.1",
+      "externalReferences": [
+        {
+          "comment": "PackageSource: Local",
+          "type": "distribution",
+          "url": "file://.../tests/_data/infiles/_helpers/local_pckages/with-license-pep639_issue1171-nested"
+        }
+      ],
+      "name": "issue1171-nested",
+      "type": "library",
+      "version": "0.1"
+    },
+    {
+      "bom-ref": "issue1171-single==0.1",
+      "externalReferences": [
+        {
+          "comment": "PackageSource: Local",
+          "type": "distribution",
+          "url": "file://.../tests/_data/infiles/_helpers/local_pckages/with-license-pep639_issue1171-single"
+        }
+      ],
+      "name": "issue1171-single",
+      "type": "library",
+      "version": "0.1"
+    },
+    {
       "bom-ref": "jsonpointer==2.4",
       "description": "Identify specific nodes in a JSON document (RFC 6901) ",
       "externalReferences": [
@@ -235,6 +261,12 @@
       "ref": "cryptography==43.0.1"
     },
     {
+      "ref": "issue1171-nested==0.1"
+    },
+    {
+      "ref": "issue1171-single==0.1"
+    },
+    {
       "ref": "jsonpointer==2.4"
     },
     {
@@ -251,6 +283,8 @@
         "attrs==23.2.0",
         "boolean.py==4.0",
         "cryptography==43.0.1",
+        "issue1171-nested==0.1",
+        "issue1171-single==0.1",
         "jsonpointer==2.4",
         "license-expression==30.3.0",
         "regression-issue868==0.1"

@@ -1,0 +1,15 @@
+[build-system]
+# first version with PEP 639 `license-files` is 77.0
+requires = ["setuptools == 78.1.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "issue1171-nested"
+version = "0.1"
+license-files = ["LICENSE", "licenses/LICENSE"]
+readme = "README.md"
+
+[tool.setuptools]
+packages = []
+py-modules = []
+include-package-data = false
